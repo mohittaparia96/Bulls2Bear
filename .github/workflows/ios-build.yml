@@ -1,4 +1,4 @@
-# Builds the iOS app on a GitHub-hosted Mac to check that it compiles,
+# Builds the iOS app on a GitHub-hosted Mac (macOS 15) to check that it compiles,
 # and uploads a Simulator build you can drag onto Xcode's iPhone Simulator.
 # (Installing on a real iPhone always needs signing with an Apple ID — see ios/README.md.)
 name: iOS build
