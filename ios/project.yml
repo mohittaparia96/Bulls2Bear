@@ -1,0 +1,69 @@
+# XcodeGen spec for the bulls2bear iOS app.
+# On a Mac:  brew install xcodegen  →  cd ios  →  xcodegen generate  →  open Bulls2Bear.xcodeproj
+name: Bulls2Bear
+options:
+  bundleIdPrefix: com.bulls2bear
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "5.0"
+
+targets:
+  Bulls2Bear:
+    type: application
+    platform: iOS
+    sources:
+      - path: Bulls2Bear
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_NAME: bulls2bear
+        PRODUCT_BUNDLE_IDENTIFIER: com.bulls2bear.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        # Pick your team in Xcode → Signing & Capabilities (a free "Personal Team" works for testing).
+        DEVELOPMENT_TEAM: ""
+        ENABLE_PREVIEWS: YES
+        # The website the app shows. Switch to https://bulls2bear.com once the domain is live.
+        B2B_BASE_URL: https://bulls2-bear.vercel.app
+    info:
+      path: Bulls2Bear/Info.plist
+      properties:
+        CFBundleDisplayName: bulls2bear
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        B2BBaseURL: $(B2B_BASE_URL)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # UPI and payment apps the checkout may hand off to
+        LSApplicationQueriesSchemes:
+          - upi
+          - phonepe
+          - paytmmp
+          - tez
+          - gpay
+          - bhim
+          - credpay
+          - whatsapp
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
