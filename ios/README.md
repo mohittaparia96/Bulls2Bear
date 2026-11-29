@@ -95,6 +95,35 @@ TestFlight is Apple's beta-testing app. Builds go to *App Store Connect*, but no
    - Use Xcode's **Window → Devices and Simulators** window.
    - Share a download link from an ad-hoc distribution service such as Diawi.
 
+## Option E: No Mac, no fees: Codemagic cloud build + Sideloadly on Windows
+
+**1. Build in the cloud (free).**
+
+[Codemagic](https://codemagic.io)'s free personal plan includes about 500 Mac build minutes a month, and one build takes about 10. `codemagic.yaml` in the repository root is already set up.
+
+1. Sign up at codemagic.io (*Sign up with GitHub* works).
+2. Click **Add application**. Pick GitHub, or **Other → paste** `https://github.com/mohittaparia96/Bulls2Bear.git`, and choose *codemagic.yaml* as the configuration.
+3. Click **Start new build** → workflow **iOS app (free, unsigned)** → branch `main`.
+4. When it finishes, download the two **Artifacts**:
+   - `bulls2bear-simulator.zip`: for the Xcode Simulator.
+   - `bulls2bear-unsigned.ipa`: for a real iPhone, after signing it in step 2.
+
+**2. Install on your iPhone from Windows (free Apple ID).**
+
+[Sideloadly](https://sideloadly.io) is a free Windows tool that signs an `.ipa` with your Apple ID and installs it over USB.
+
+1. Install **iTunes for Windows** from apple.com (the website version, not the Microsoft Store one, works best with Sideloadly), then install Sideloadly.
+2. Connect the iPhone by cable, unlock it and tap **Trust**.
+3. In Sideloadly:
+   - Drag in `bulls2bear-unsigned.ipa`.
+   - Enter an Apple ID. A separate, secondary Apple ID is wise, because a third-party tool asks for its password.
+   - Click **Start**.
+4. On the iPhone, set the trust and developer settings, then open bulls2bear:
+   - **Settings → General → VPN & Device Management → [your Apple ID] → Trust**.
+   - On iOS 16+, also turn on **Settings → Privacy & Security → Developer Mode**.
+
+Free-Apple-ID installs expire after **7 days**: run Sideloadly again to refresh. A free Apple ID can have up to 3 such apps per device. Sideloadly is a third-party tool, not made by Apple.
+
 ## Option D: Check it builds without a Mac (GitHub)
 
 `.github/workflows/ios-build.yml` builds the app on a GitHub-hosted Mac every time something in `ios/` is pushed, or on demand from **GitHub → Actions → iOS build → Run workflow**.

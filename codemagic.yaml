@@ -1,0 +1,42 @@
+# Codemagic (https://codemagic.io) — free cloud Macs for building the iOS app.
+# Start a build in Codemagic: choose the "iOS app (free, unsigned)" workflow → Start new build.
+# Artifacts:
+#   bulls2bear-simulator.zip   → drag bulls2bear.app onto Xcode's iPhone Simulator
+#   bulls2bear-unsigned.ipa    → sign & install on your own iPhone with a free Apple ID (see ios/README.md)
+workflows:
+  ios-free:
+    name: iOS app (free, unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate the Xcode project
+        script: |
+          cd ios
+          xcodegen generate
+      - name: Build for iPhone Simulator
+        script: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project Bulls2Bear.xcodeproj -target Bulls2Bear \
+            -configuration Debug -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 80
+          cd build/Debug-iphonesimulator
+          zip -qry "$CM_BUILD_DIR/bulls2bear-simulator.zip" bulls2bear.app
+      - name: Build for iPhone (unsigned .ipa)
+        script: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project Bulls2Bear.xcodeproj -target Bulls2Bear \
+            -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 80
+          rm -rf Payload && mkdir Payload
+          cp -R build/Release-iphoneos/bulls2bear.app Payload/
+          zip -qry "$CM_BUILD_DIR/bulls2bear-unsigned.ipa" Payload
+    artifacts:
+      - bulls2bear-simulator.zip
+      - bulls2bear-unsigned.ipa
