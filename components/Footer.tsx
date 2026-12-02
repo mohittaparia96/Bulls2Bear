@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Brand } from './Header';
 import AjaxForm from './AjaxForm';
-import { socials, contact } from '@/data/site';
+import { socials, contact, phones } from '@/data/site';
 
 export default function Footer() {
   return (
@@ -49,6 +49,8 @@ export default function Footer() {
               <button className="btn btn-primary btn-sm" aria-label="Subscribe">→</button>
             </AjaxForm>
             <p className="muted" style={{ fontSize: 14, marginTop: 18 }}>✉ <a href={`mailto:${contact.email}`} className="link">{contact.email}</a></p>
+            <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>📞 {phones.map((p, i) => <span key={p.href}>{i > 0 && ' · '}<a href={p.href} className="link">{p.label}</a></span>)}</p>
+            <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>📍 {contact.address}</p>
           </div>
         </div>
         <p className="disclaimer-bar">

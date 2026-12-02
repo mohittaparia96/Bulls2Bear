@@ -80,7 +80,7 @@ export const menu: MenuSection[] = [
       { title: 'Reach us', items: [
         { label: 'Email', href: `mailto:${contact.email}`, icon: '✉️', desc: contact.email },
         { label: 'Phone number', href: '/about#contact', icon: '📞', desc: contact.phone },
-        { label: 'Address', href: '/about#contact', icon: '📍', desc: 'Our office' },
+        { label: 'Address', href: '/about#contact', icon: '📍', desc: 'Malad West, Mumbai' },
       ] },
     ],
   },
@@ -89,7 +89,7 @@ export const menu: MenuSection[] = [
     groups: [
       { title: 'Get help', items: [
         { label: 'Email support', href: `mailto:${contact.email}`, icon: '✉️', desc: contact.email },
-        { label: 'Phone number', href: '/support#contact', icon: '📞', desc: contact.hours },
+        { label: 'Phone number', href: contact.phoneHref, icon: '📞', desc: contact.phone },
         { label: "FAQ's", href: '/support#faq', icon: '❓', desc: 'Quick answers' },
         { label: 'Send us a message', href: '/contact', icon: '📝' },
       ] },

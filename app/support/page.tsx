@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { contact } from '@/data/site';
+import { contact, phones } from '@/data/site';
 import { faqs } from '@/data/faq';
 
 export const metadata: Metadata = { title: 'Support', description: 'Email, phone and answers to common questions about bulls2bear courses, payments and access.' };
@@ -20,10 +20,11 @@ export default function SupportPage() {
             <div className="ic">✉️</div><h3>Email us</h3><p>{contact.email}</p>
             <p className="link" style={{ marginTop: 12, fontSize: 14 }}>Write to us →</p>
           </a>
-          <a href={contact.phoneHref || '#contact'} className="step acc-gold">
-            <div className="ic">📞</div><h3>Call us</h3><p>{contact.phone}</p>
+          <div className="step acc-gold">
+            <div className="ic">📞</div><h3>Call us</h3>
+            {phones.map((p) => <p key={p.href}><a href={p.href} className="link">{p.label}</a></p>)}
             <p className="muted" style={{ marginTop: 12, fontSize: 14 }}>{contact.hours}</p>
-          </a>
+          </div>
           <Link href="/contact" className="step acc-cyan">
             <div className="ic">📝</div><h3>Send a message</h3><p>Course, payment or access issue? Use the form and we&apos;ll reply within one business day.</p>
             <p className="link" style={{ marginTop: 12, fontSize: 14 }}>Open the form →</p>
