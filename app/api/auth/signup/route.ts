@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { createSession, hashPassword } from '@/lib/auth';
 import { badOrigin, json, rateLimited } from '@/lib/security';
-import { sendMail, emailLayout } from '@/lib/mail';
+import { sendMail, emailLayout, escapeHtml } from '@/lib/mail';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(80),
@@ -15,7 +15,7 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'signup', 5);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'signup', 5));
   if (blocked) return blocked;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? 'Invalid details' }, 400);
@@ -29,6 +29,6 @@ export async function POST(req: NextRequest) {
     await prisma.newsletterSubscriber.upsert({ where: { email }, update: {}, create: { email } });
   }
   await createSession(user.id);
-  sendMail(email, 'Welcome to bulls2bear', emailLayout(`Welcome, ${name}!`, '<p>Your account is ready. Start with any free preview chapter and explore the academy.</p>'));
+  sendMail(email, 'Welcome to bulls2bear', emailLayout(`Welcome, ${escapeHtml(name)}!`, '<p>Your account is ready. Start with any free preview chapter and explore the academy.</p>'));
   return json({ ok: true }, 201);
 }

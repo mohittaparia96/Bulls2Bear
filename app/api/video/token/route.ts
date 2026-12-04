@@ -9,7 +9,7 @@ const schema = z.union([z.object({ chapterId: z.string() }), z.object({ shortId:
 
 /** Issues a short-lived, user-bound playback credential — only after an entitlement check. */
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'video-token', 90);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'video-token', 90));
   if (blocked) return blocked;
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return json({ error: 'Invalid video.' }, 400);

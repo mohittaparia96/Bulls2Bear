@@ -12,7 +12,7 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'reset', 5);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'reset', 5));
   if (blocked) return blocked;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, 400);

@@ -3,11 +3,11 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser, hasCourseAccess } from '@/lib/auth';
 import { badOrigin, json, rateLimited } from '@/lib/security';
-import { config, paymentsLive } from '@/lib/config';
+import { config, demoCheckout, paymentsLive } from '@/lib/config';
 import { razorpay } from '@/lib/payments';
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'checkout', 10);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'checkout', 10));
   if (blocked) return blocked;
   const user = await getCurrentUser();
   if (!user) return json({ error: 'Please log in to continue.', login: true }, 401);
@@ -18,6 +18,9 @@ export async function POST(req: NextRequest) {
   if (!course) return json({ error: 'Course not found.' }, 404);
   if (course.pricePaise <= 0) return json({ error: 'This course is free — just start watching!' }, 400);
   if (await hasCourseAccess(user, course.id)) return json({ error: 'You already own this course.', owned: true }, 409);
+  if (!paymentsLive() && !demoCheckout()) {
+    return json({ error: 'Online payments open soon. To enrol now, contact us at info@bulls2bear.com and we will unlock the course for you.' }, 503);
+  }
 
   // Price always comes from the database, never from the browser.
   const order = await prisma.order.create({

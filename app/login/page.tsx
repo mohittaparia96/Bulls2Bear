@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import AuthShell from '@/components/AuthShell';
 import AuthForm from '@/components/AuthForm';
 import { getCurrentUser } from '@/lib/auth';
-import { paymentsLive } from '@/lib/config';
+import { isDeployed } from '@/lib/config';
 
 export const metadata = { title: 'Log in' };
 
@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <AuthShell title="Welcome back" sub="Log in to continue your learning.">
       <AuthForm mode="login" next={next} />
       <p className="alt">New to bulls2bear? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Create a free account</Link></p>
-      {!paymentsLive() && (
+      {!isDeployed() && (
         <div className="demo-creds">
           <b>Demo accounts (preview only)</b><br />
           Student: <code>demo@bulls2bear.com</code> / <code>Demo@12345</code>

@@ -3,12 +3,12 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { badOrigin, json } from '@/lib/security';
-import { paymentsLive } from '@/lib/config';
+import { demoCheckout } from '@/lib/config';
 import { fulfilOrder } from '@/lib/payments';
 
-/** DEMO ONLY: completes a simulated payment. Permanently disabled once Razorpay keys are configured. */
+/** DEMO ONLY: completes a simulated payment. Disabled on deployed sites (unless ALLOW_DEMO_CHECKOUT=true) and whenever Razorpay keys are configured. */
 export async function POST(req: NextRequest) {
-  if (paymentsLive()) return json({ error: 'Not available.' }, 404);
+  if (!demoCheckout()) return json({ error: 'Not available.' }, 404);
   const blocked = badOrigin(req);
   if (blocked) return blocked;
   const user = await getCurrentUser();

@@ -1,0 +1,7 @@
+# Netlify (free plan allows commercial sites and custom domains). Next.js is detected automatically.
+[build]
+  command = "npm run deploy-build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

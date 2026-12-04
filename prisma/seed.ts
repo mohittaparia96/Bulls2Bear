@@ -39,7 +39,7 @@ async function main() {
   // set ADMIN_PASSWORD in the hosting environment, otherwise a random (unusable) one is used.
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@bulls2bear.com').toLowerCase();
   const DEFAULT_ADMIN_PASSWORD = 'ChangeMe@12345';
-  const deployed = !!process.env.VERCEL || process.env.NODE_ENV === 'production';
+  const deployed = !!process.env.VERCEL || !!process.env.NETLIFY || process.env.NODE_ENV === 'production';
   const envPassword = process.env.ADMIN_PASSWORD;
   const adminPassword = envPassword || (deployed ? randomBytes(24).toString('base64url') : DEFAULT_ADMIN_PASSWORD);
   const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
@@ -59,19 +59,26 @@ async function main() {
   if (deployed && !envPassword) console.warn('⚠ ADMIN_PASSWORD is not set: the admin account has a random password. Set ADMIN_PASSWORD and redeploy to log in as admin.');
 
   // Demo student who already owns one course, so founders can see the "purchased" experience instantly.
-  const demo = await prisma.user.upsert({
-    where: { email: 'demo@bulls2bear.com' },
-    update: {},
-    create: { email: 'demo@bulls2bear.com', name: 'Demo Student', passwordHash: await bcrypt.hash('Demo@12345', 12) },
-  });
-  const ta = await prisma.course.findUniqueOrThrow({ where: { slug: 'technical-analysis-essentials' } });
-  await prisma.enrollment.upsert({
-    where: { userId_courseId: { userId: demo.id, courseId: ta.id } },
-    update: {},
-    create: { userId: demo.id, courseId: ta.id, source: 'ADMIN_GRANT' },
-  });
+  // Its password is public (README, login page), so it only exists on local/dev databases.
+  const DEMO_EMAIL = 'demo@bulls2bear.com';
+  if (deployed) {
+    const removed = await prisma.user.deleteMany({ where: { email: DEMO_EMAIL } });
+    if (removed.count) console.log('Removed the public demo student account from this deployed database.');
+  } else {
+    const demo = await prisma.user.upsert({
+      where: { email: DEMO_EMAIL },
+      update: {},
+      create: { email: DEMO_EMAIL, name: 'Demo Student', passwordHash: await bcrypt.hash('Demo@12345', 12) },
+    });
+    const ta = await prisma.course.findUniqueOrThrow({ where: { slug: 'technical-analysis-essentials' } });
+    await prisma.enrollment.upsert({
+      where: { userId_courseId: { userId: demo.id, courseId: ta.id } },
+      update: {},
+      create: { userId: demo.id, courseId: ta.id, source: 'ADMIN_GRANT' },
+    });
+  }
 
-  console.log(`Seeded ${catalog.length} courses, ${shorts.length} shorts. Admin: ${adminEmail} | Demo student: demo@bulls2bear.com`);
+  console.log(`Seeded ${catalog.length} courses, ${shorts.length} shorts. Admin: ${adminEmail} | Demo student: ${deployed ? 'none (deployed)' : DEMO_EMAIL}`);
 }
 
 main().finally(() => prisma.$disconnect());

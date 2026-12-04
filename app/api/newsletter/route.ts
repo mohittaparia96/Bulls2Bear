@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { badOrigin, json, rateLimited } from '@/lib/security';
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'newsletter', 5);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'newsletter', 5));
   if (blocked) return blocked;
   const p = z.object({ email: z.string().trim().toLowerCase().email().max(254) }).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return json({ error: 'Please enter a valid email.' }, 400);

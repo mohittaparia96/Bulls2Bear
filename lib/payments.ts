@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import Razorpay from 'razorpay';
 import { prisma } from './prisma';
 import { config } from './config';
-import { sendMail, emailLayout } from './mail';
+import { sendMail, emailLayout, escapeHtml } from './mail';
 import { inr } from './format';
 
 let client: Razorpay | null = null;
@@ -49,9 +49,9 @@ export async function fulfilOrder(orderId: string, paymentId?: string) {
 
   if (result.firstTime) {
     const { order } = result;
-    await sendMail(order.user.email, `You're enrolled: ${order.course.title}`, emailLayout('Welcome aboard! 🎉', `
-      <p>Hi ${order.user.name},</p>
-      <p>Your payment of <b>${inr(order.amountPaise)}</b> for <b>${order.course.title}</b> was successful.</p>
+    await sendMail(order.user.email, `You're enrolled: ${order.course.title.replace(/[\r\n]/g, ' ')}`, emailLayout('Welcome aboard! 🎉', `
+      <p>Hi ${escapeHtml(order.user.name)},</p>
+      <p>Your payment of <b>${inr(order.amountPaise)}</b> for <b>${escapeHtml(order.course.title)}</b> was successful.</p>
       <p>Order ID: ${order.id}${paymentId ? `<br/>Payment ID: ${paymentId}` : ''}</p>
       <p><a href="${config.appUrl}/courses/${order.course.slug}" style="color:#22c55e">Start learning →</a></p>`));
   }

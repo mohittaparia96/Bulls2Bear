@@ -10,7 +10,7 @@ const schema = z.object({ email: z.string().trim().toLowerCase().email(), passwo
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'login', 8);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'login', 8));
   if (blocked) return blocked;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return json({ error: 'Please enter your email and password.' }, 400);

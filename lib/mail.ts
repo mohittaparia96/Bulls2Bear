@@ -1,6 +1,10 @@
 import 'server-only';
 import nodemailer from 'nodemailer';
 
+/** Escapes user-supplied text before it goes into email HTML. */
+export const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
 const configured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_PASS);
 
 /** Sends an email via SMTP (e.g. info@bulls2bear.com on GoDaddy / Microsoft 365). In dev, logs to console. */

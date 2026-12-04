@@ -168,3 +168,11 @@ model NewsletterSubscriber {
   email     String   @unique
   createdAt DateTime @default(now())
 }
+
+// Shared rate-limit counters (works across serverless instances; no Redis needed).
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+  @@index([resetAt])
+}

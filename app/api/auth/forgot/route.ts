@@ -7,7 +7,7 @@ import { sendMail, emailLayout } from '@/lib/mail';
 import { config } from '@/lib/config';
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'forgot', 3);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'forgot', 3));
   if (blocked) return blocked;
   const parsed = z.object({ email: z.string().trim().toLowerCase().email() }).safeParse(await req.json().catch(() => ({})));
   const generic = { message: 'If an account exists for that email, a reset link is on its way.' };

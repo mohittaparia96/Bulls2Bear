@@ -23,3 +23,13 @@ export const config = {
 };
 
 export const paymentsLive = () => Boolean(config.razorpay.keyId && config.razorpay.keySecret);
+
+/** True on any hosted build (Vercel, Netlify, `next start`). False for `npm run dev`. */
+export const isDeployed = () => process.env.NODE_ENV === 'production';
+
+/**
+ * Simulated checkout. On by default for local development only. On a deployed site it is OFF unless
+ * ALLOW_DEMO_CHECKOUT=true is set (e.g. a private preview for the founders), so nobody can unlock paid
+ * courses for free. Always off once Razorpay keys are configured.
+ */
+export const demoCheckout = () => !paymentsLive() && (!isDeployed() || process.env.ALLOW_DEMO_CHECKOUT === 'true');

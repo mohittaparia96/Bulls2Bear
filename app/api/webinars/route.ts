@@ -6,7 +6,7 @@ import { badOrigin, json, rateLimited } from '@/lib/security';
 const schema = z.object({ name: z.string().trim().min(2).max(100), email: z.string().trim().email().max(254), phone: z.string().trim().max(30).optional().or(z.literal('')), topic: z.string().trim().min(2).max(100) });
 
 export async function POST(req: NextRequest) {
-  const blocked = badOrigin(req) || rateLimited(req, 'webinar', 5);
+  const blocked = badOrigin(req) || (await rateLimited(req, 'webinar', 5));
   if (blocked) return blocked;
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return json({ error: 'Please enter a valid name and email.' }, 400);
