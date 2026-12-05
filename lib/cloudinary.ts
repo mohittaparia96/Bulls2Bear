@@ -26,22 +26,6 @@ export function uploadSignature() {
   return { cloudName: e.cloud, apiKey: e.key, timestamp, folder: UPLOAD_FOLDER, signature: sign(params), maxMb: MAX_UPLOAD_MB };
 }
 
-/** Server-side upload of a file already on the server (used once to move the original videos). */
-export async function uploadBuffer(data: Buffer, filename: string): Promise<{ publicId: string; duration: number }> {
-  const e = env();
-  const timestamp = Math.floor(Date.now() / 1000);
-  const fd = new FormData();
-  fd.append('file', new Blob([new Uint8Array(data)], { type: 'video/mp4' }), filename);
-  fd.append('api_key', e.key);
-  fd.append('timestamp', String(timestamp));
-  fd.append('folder', UPLOAD_FOLDER);
-  fd.append('signature', sign({ folder: UPLOAD_FOLDER, timestamp }));
-  const r = await fetch(`https://api.cloudinary.com/v1_1/${e.cloud}/video/upload`, { method: 'POST', body: fd });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.public_id) throw new Error(d.error?.message || `Cloudinary upload failed (${r.status})`);
-  return { publicId: d.public_id, duration: Math.round(d.duration || 0) };
-}
-
 /** Deletes a replaced or removed video so it stops using storage. Best effort. */
 export async function destroyVideo(publicId: string) {
   if (!cloudinaryReady() || !publicId) return;

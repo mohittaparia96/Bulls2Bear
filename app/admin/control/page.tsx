@@ -15,7 +15,7 @@ export default async function ControlPage({ searchParams }: { searchParams: Prom
   const user = await requireStaff('control.board', '/admin/control');
   const { member, days: d } = await searchParams;
   const days = Math.min(3650, Math.max(1, Number(d) || 7));
-  const [switches, alertPercent, team, logs, usage, siteVideos] = await Promise.all([
+  const [switches, alertPercent, team, logs, usage] = await Promise.all([
     allSwitches(),
     num('storage.alertPercent'),
     prisma.user.findMany({ where: { role: { in: STAFF_ROLES } }, orderBy: [{ role: 'desc' }, { createdAt: 'asc' }] }),
@@ -24,7 +24,6 @@ export default async function ControlPage({ searchParams }: { searchParams: Prom
       orderBy: { createdAt: 'desc' }, take: 300,
     }),
     lastUsage(),
-    Promise.all([prisma.chapter.count({ where: { videoSource: 'site' } }), prisma.short.count({ where: { videoSource: 'site' } })]).then(([a, b]) => a + b),
   ]);
   const lastSeen = await prisma.session.groupBy({ by: ['userId'], where: { userId: { in: team.map((t) => t.id) } }, _max: { lastSeenAt: true } });
   const seen = new Map(lastSeen.map((s) => [s.userId, s._max.lastSeenAt]));
@@ -34,7 +33,6 @@ export default async function ControlPage({ searchParams }: { searchParams: Prom
         me={user.id}
         switches={switches.map((s) => ({ key: s.key, label: s.label, desc: s.desc, group: s.group, on: s.on }))}
         alertPercent={alertPercent}
-        siteVideos={siteVideos}
         status={{ razorpayKeys: paymentsLive(), cloudinary: cloudinaryReady(), usage: usage ? `${usage.percent.toFixed(1)}% used` : null }}
         team={team.map((t) => ({ id: t.id, name: t.name, email: t.email, role: t.role, disabled: t.disabled, mustChangePassword: t.mustChangePassword, lastSeen: seen.get(t.id)?.toISOString() ?? null }))}
         filter={{ member: member ?? '', days }}

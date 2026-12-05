@@ -9,7 +9,6 @@ type Props = {
   me: string;
   switches: Switch[];
   alertPercent: number;
-  siteVideos: number;
   status: { razorpayKeys: boolean; cloudinary: boolean; usage: string | null };
   team: Member[];
   filter: { member: string; days: number };
@@ -36,7 +35,7 @@ function detailsText(raw: string | null) {
   } catch { return raw; }
 }
 
-export default function ControlBoard({ me, switches, alertPercent, siteVideos, status, team, filter, logs }: Props) {
+export default function ControlBoard({ me, switches, alertPercent, status, team, filter, logs }: Props) {
   const router = useRouter();
   const [sw, setSw] = useState(switches);
   const [busy, setBusy] = useState<string | null>(null);
@@ -45,24 +44,7 @@ export default function ControlBoard({ me, switches, alertPercent, siteVideos, s
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [pct, setPct] = useState(String(alertPercent));
-  const [mig, setMig] = useState<{ running: boolean; left: number; moved: number; errors: string[] }>({ running: false, left: siteVideos, moved: 0, errors: [] });
 
-  async function migrate() {
-    setMig((m) => ({ ...m, running: true, errors: [] }));
-    let left = siteVideos, moved = 0, rounds = 0;
-    const errors: string[] = [];
-    try {
-      while (left > 0 && rounds < 200) {
-        rounds++;
-        const d = await api('/api/admin/migrate-videos', 'POST');
-        moved += d.moved; left = d.remaining; errors.push(...d.errors);
-        setMig({ running: true, left, moved, errors: [...errors] });
-        if (d.moved === 0) break; // only failures left: stop and show them
-      }
-    } catch (e) { errors.push((e as Error).message); }
-    setMig({ running: false, left, moved, errors });
-    router.refresh();
-  }
 
   async function toggle(s: Switch) {
     setBusy(s.key); setMsg(null);
@@ -118,21 +100,6 @@ export default function ControlBoard({ me, switches, alertPercent, siteVideos, s
           </div>
         </div>
       </div>
-
-      {(mig.left > 0 || mig.moved > 0) && (
-        <div className="admin-card">
-          <div className="admin-row">
-            <div>
-              <h3>☁️ Move original videos to Cloudinary</h3>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                {mig.left > 0 ? `${mig.left} video(s) still play from the website's own files. Moving them to Cloudinary saves website bandwidth.` : `Done: ${mig.moved} video(s) moved. Every video now plays from Cloudinary.`}
-              </p>
-            </div>
-            {mig.left > 0 && <button type="button" className="btn btn-primary btn-sm" disabled={mig.running} onClick={migrate}>{mig.running ? `Moving… ${mig.moved} done` : 'Move them now'}</button>}
-          </div>
-          {mig.errors.length > 0 && <ul className="err" style={{ marginTop: 10 }}>{mig.errors.slice(0, 10).map((e, i) => <li key={i}>{e}</li>)}</ul>}
-        </div>
-      )}
 
       <div className="admin-card">
         <div className="admin-row">

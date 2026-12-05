@@ -10,8 +10,7 @@
     "db:local": "node scripts/local-db.mjs",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "setup": "prisma db push && tsx prisma/seed.ts && node scripts/make-sample-videos.mjs",
-    "videos:sample": "node scripts/make-sample-videos.mjs",
+    "setup": "prisma db push && tsx prisma/seed.ts",
     "deploy-build": "prisma generate && prisma db push --skip-generate && tsx prisma/seed.ts && next build"
   },
   "dependencies": {
