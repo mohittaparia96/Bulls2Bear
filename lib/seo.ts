@@ -1,7 +1,7 @@
 // Structured data (schema.org JSON-LD) so Google can show richer results for courses and the organisation.
 // Values are JSON-encoded and "<" is escaped so nothing can break out of the <script> tag.
 import { faqs } from '@/data/faq';
-import { contact, business } from '@/data/site';
+import { contact, business, socials } from '@/data/site';
 
 const safe = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
 
@@ -32,6 +32,7 @@ export function orgJsonLd(base: string) {
     url: base,
     logo: `${base}/icon.png`,
     email: contact.email,
+    sameAs: socials.filter((x) => x.url).map((x) => x.url),
     address: { '@type': 'PostalAddress', streetAddress: contact.addressLines.join(', '), addressCountry: 'IN' },
   });
 }

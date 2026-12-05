@@ -22,7 +22,7 @@ export const tagline = 'Trade Smart. Learn. Grow.';
 // Paste each channel's public URL. Empty = shown as "Coming soon".
 export const socials = [
   { key: 'linkedin', label: 'LinkedIn', icon: 'in', url: '', blurb: 'Company updates, articles and hiring news.' },
-  { key: 'youtube', label: 'YouTube', icon: '▶', url: '', blurb: 'Free lessons, market explainers and webinar replays.' },
+  { key: 'youtube', label: 'YouTube', icon: '▶', url: 'https://www.youtube.com/@Bulls2bear', blurb: 'Free lessons, market explainers and webinar replays.' },
   { key: 'telegram', label: 'Telegram', icon: '✈', url: '', blurb: 'Daily learning nuggets and new-lesson alerts. No tips, ever.' },
   { key: 'instagram', label: 'Instagram', icon: '◎', url: '', blurb: 'Reels, carousels and 60-second concepts.' },
   { key: 'whatsapp', label: 'WhatsApp channel', icon: '✆', url: '', blurb: 'One message a day: a concept, a chart or a quiz.' },
