@@ -173,9 +173,10 @@ model WebinarRegistration {
 model NewsletterSubscriber {
   id             String    @id @default(cuid())
   email          String    @unique
-  token          String?   @unique // personal unsubscribe key, created on first send
+  token          String?   // personal unsubscribe key (random), created on first send
   unsubscribedAt DateTime?
   createdAt      DateTime  @default(now())
+  @@index([token])
 }
 
 // Weekly newsletter. Team members write it; an admin approves it before it goes on the site and out by email.
