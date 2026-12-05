@@ -1,8 +1,9 @@
 'use client';
 import { useMemo, useState, useEffect } from 'react';
 import CourseCard, { type CardCourse } from './CourseCard';
+import { useMe } from './Me';
 
-export type ExplorerCourse = CardCourse & { id: string; owned: boolean; index: number };
+export type ExplorerCourse = CardCourse & { id: string; index: number };
 type Filters = { q: string; cat: string; price: string; level: string; sort: string };
 
 const SORTS: Record<string, string> = {
@@ -17,12 +18,22 @@ const SORTS: Record<string, string> = {
 const totalSec = (c: ExplorerCourse) => c.chapters.reduce((s, x) => s + x.durationSec, 0);
 const levelBucket = (l: string) => (/advanced/i.test(l) ? 'Advanced' : /intermediate/i.test(l) ? 'Intermediate' : /beginner/i.test(l) ? 'Beginner' : 'All levels');
 
-export default function CourseExplorer({ courses, initial }: { courses: ExplorerCourse[]; initial: Partial<Filters> }) {
-  const [f, setF] = useState<Filters>({ q: '', cat: 'All', price: 'all', level: 'all', sort: 'recommended', ...initial });
+export default function CourseExplorer({ courses }: { courses: ExplorerCourse[] }) {
+  const [f, setF] = useState<Filters>({ q: '', cat: 'All', price: 'all', level: 'all', sort: 'recommended' });
+  const [loaded, setLoaded] = useState(false);
+  const { owned } = useMe();
   const set = (patch: Partial<Filters>) => setF((p) => ({ ...p, ...patch }));
 
-  // Keep filters in the URL so links like /courses?cat=F%26O&sort=price-desc are shareable.
+  // Filters come from the URL (read in the browser so the page can be cached)…
   useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    setF((p) => ({ ...p, q: sp.get('q') ?? '', cat: sp.get('cat') ?? 'All', price: sp.get('price') ?? 'all', level: sp.get('level') ?? 'all', sort: sp.get('sort') ?? 'recommended' }));
+    setLoaded(true);
+  }, []);
+
+  // …and are kept in the URL so links like /courses?cat=F%26O&sort=price-desc are shareable.
+  useEffect(() => {
+    if (!loaded) return;
     const p = new URLSearchParams();
     if (f.q) p.set('q', f.q);
     if (f.cat !== 'All') p.set('cat', f.cat);
@@ -31,7 +42,7 @@ export default function CourseExplorer({ courses, initial }: { courses: Explorer
     if (f.sort !== 'recommended') p.set('sort', f.sort);
     const qs = p.toString();
     window.history.replaceState(null, '', qs ? `/courses?${qs}` : '/courses');
-  }, [f]);
+  }, [f, loaded]);
 
   const cats = useMemo(() => {
     const m = new Map<string, number>();
@@ -43,7 +54,7 @@ export default function CourseExplorer({ courses, initial }: { courses: Explorer
     const q = f.q.trim().toLowerCase();
     const list = courses.filter((c) =>
       (f.cat === 'All' || c.category === f.cat) &&
-      (f.price === 'all' || (f.price === 'free' ? c.pricePaise === 0 : f.price === 'paid' ? c.pricePaise > 0 : f.price === 'owned' ? c.owned : true)) &&
+      (f.price === 'all' || (f.price === 'free' ? c.pricePaise === 0 : f.price === 'paid' ? c.pricePaise > 0 : f.price === 'owned' ? owned.has(c.id) : true)) &&
       (f.level === 'all' || levelBucket(c.level) === f.level || c.level === 'All levels') &&
       (!q || `${c.title} ${c.description} ${c.category}`.toLowerCase().includes(q)),
     );
@@ -70,7 +81,7 @@ export default function CourseExplorer({ courses, initial }: { courses: Explorer
           <option value="all">💰 Any price</option>
           <option value="free">🎁 Free courses</option>
           <option value="paid">⭐ Premium courses</option>
-          {courses.some((c) => c.owned) && <option value="owned">✓ My courses</option>}
+          {courses.some((c) => owned.has(c.id)) && <option value="owned">✓ My courses</option>}
         </select>
         <select className="select" aria-label="Level" value={f.level} onChange={(e) => set({ level: e.target.value })}>
           <option value="all">🎯 All levels</option>
@@ -97,7 +108,7 @@ export default function CourseExplorer({ courses, initial }: { courses: Explorer
       </div>
 
       <div className="course-grid" style={{ paddingBottom: 100 }}>
-        {shown.map((c) => <CourseCard key={c.id} course={c} index={c.index} owned={c.owned} />)}
+        {shown.map((c) => <CourseCard key={c.id} course={c} index={c.index} />)}
       </div>
       {shown.length === 0 && (
         <div className="empty" style={{ marginBottom: 100 }}>

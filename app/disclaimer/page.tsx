@@ -1,5 +1,5 @@
 import Legal from '@/components/Legal';
-export const metadata = { title: 'Disclaimer' };
+export const metadata = { title: 'Disclaimer', description: 'bulls2bear is an education platform, not a SEBI-registered adviser. Risk warnings for stock-market and F&O learning.', alternates: { canonical: '/disclaimer' } };
 
 export default function Disclaimer() {
   return (

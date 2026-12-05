@@ -2,7 +2,8 @@ import 'server-only';
 import crypto from 'node:crypto';
 import Razorpay from 'razorpay';
 import { prisma } from './prisma';
-import { config } from './config';
+import { config, paymentsLive, demoCheckout } from './config';
+import { flag } from './settings';
 import { sendMail, emailLayout, escapeHtml } from './mail';
 import { inr } from './format';
 
@@ -56,4 +57,9 @@ export async function fulfilOrder(orderId: string, paymentId?: string) {
       <p><a href="${config.appUrl}/courses/${order.course.slug}" style="color:#22c55e">Start learning →</a></p>`));
   }
   return result.order;
+}
+
+/** Whether visitors can buy right now: Razorpay switched on and keys set (or demo checkout on a preview). */
+export async function paymentsOpen() {
+  return (await flag('payments.razorpay')) && (paymentsLive() || demoCheckout());
 }

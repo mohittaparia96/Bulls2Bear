@@ -5,13 +5,13 @@ import type { NextConfig } from 'next';
 const isDev = process.env.NODE_ENV !== 'production';
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://checkout.razorpay.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://checkout.razorpay.com https://www.googletagmanager.com https://connect.facebook.net`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https://*.razorpay.com https://*.vdocipher.com https://*.b-cdn.net https://*.mediadelivery.net https://api.cloudinary.com https://res.cloudinary.com",
-  "frame-src 'self' https://*.razorpay.com https://player.vdocipher.com https://iframe.mediadelivery.net https://www.youtube-nocookie.com https://www.youtube.com",
+  "connect-src 'self' https://*.razorpay.com https://*.vdocipher.com https://*.b-cdn.net https://*.mediadelivery.net https://api.cloudinary.com https://res.cloudinary.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.facebook.com https://connect.facebook.net",
+  "frame-src 'self' https://*.razorpay.com https://player.vdocipher.com https://iframe.mediadelivery.net https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com https://td.doubleclick.net",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

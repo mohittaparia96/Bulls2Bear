@@ -7,6 +7,7 @@ import { audit } from '@/lib/audit';
 import { can } from '@/lib/roles';
 import { destroyVideo } from '@/lib/cloudinary';
 import { sourceSchema, resolveSource } from '@/lib/videoInput';
+import { refreshPublic } from '@/lib/refresh';
 
 type Ctx = { params: Promise<{ id: string }> };
 const schema = z.object({
@@ -49,10 +50,12 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (src && (src.videoId !== before.videoId || src.videoSource !== before.videoSource)) {
     if (before.videoSource === 'cloudinary') await destroyVideo(before.videoId);
     await audit(g.user, 'chapter.replace', name, { from: before.videoSource, to: src.videoSource });
+    refreshPublic();
   }
   if (d.isFree !== undefined && d.isFree !== before.isFree) await audit(g.user, 'chapter.pricing', name, { isFree: d.isFree });
   if (d.title !== undefined || d.summary !== undefined || d.durationSec !== undefined || d.sortOrder !== undefined) {
     await audit(g.user, 'chapter.update', name, { title: d.title !== undefined && d.title !== before.title ? { from: before.title, to: d.title } : undefined });
+    refreshPublic();
   }
   return json({ ok: true });
 }
@@ -67,5 +70,6 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   await prisma.chapter.delete({ where: { id } });
   if (ch.videoSource === 'cloudinary') await destroyVideo(ch.videoId);
   await audit(g.user, 'chapter.delete', `${ch.course.title} › ${ch.title}`);
+  refreshPublic();
   return json({ ok: true });
 }

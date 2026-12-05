@@ -16,6 +16,8 @@ export default function AjaxForm({ endpoint, children, className, compact }: { e
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Something went wrong.');
       setState({ ok: true, msg: d.message || 'Thank you!' });
+      const ev = endpoint === '/api/newsletter' ? 'newsletter_signup' : endpoint === '/api/enquiries' || endpoint === '/api/webinars' ? 'generate_lead' : null;
+      if (ev) window.dispatchEvent(new CustomEvent('b2b:track', { detail: { event: ev } }));
       form.reset();
     } catch (err) {
       setState({ ok: false, msg: err instanceof Error ? err.message : 'Something went wrong.' });

@@ -18,14 +18,13 @@ export const menu: MenuSection[] = [
         { label: 'Advanced course', href: '/courses/commodity-trading-advanced', icon: '🥇', desc: 'Global drivers, spreads & hedging' },
       ] },
       { title: 'More', items: [
-        { label: 'Mobile application', href: '/app', icon: '📱', desc: 'Learn on the go', badge: 'SOON' },
         { label: 'All courses', href: '/courses', icon: '🎓', desc: 'Filter by price, level & topic' },
         { label: 'Free courses', href: '/courses?price=free', icon: '🎁', desc: 'Start without a card' },
       ] },
     ],
   },
   {
-    key: 'research', label: 'Research', intro: 'Plain-language explainers for every market segment.',
+    key: 'research', label: 'Market explainers', intro: 'Plain-language, education-only explainers for every market segment.',
     groups: [
       { title: 'Markets', items: [
         { label: 'Stocks', href: '/research/stocks', icon: '📈', desc: 'Equity cash market' },

@@ -29,38 +29,56 @@ export const socials = [
   { key: 'x', label: 'X (Twitter)', icon: '𝕏', url: '', blurb: 'Quick takes on concepts and market structure.' },
 ] as const;
 
+// ── Education-only wording (5 Dec 2026). Until bulls2bear holds a SEBI registration, nothing here may offer
+// advice, portfolio management, "investment solutions" or wealth services. Founders: approve or edit, keeping that rule.
+
 export const intro = [
-  'At Bulls2Bear, we believe that financial success is built on knowledge, strategic thinking, disciplined investing and effective risk management.',
-  'Founded by two Chartered Accountants, CA A. Prajapati and CA A. Dixit, Bulls2Bear brings together complementary financial expertise and a combined 28 years of experience in the derivatives market, along with extensive knowledge of stock markets, investment strategies and wealth creation.',
-  'Our founders share a common vision: to make financial markets more accessible, investment knowledge more practical and wealth-building strategies more structured.',
+  'At Bulls2Bear, we believe good market decisions start with understanding: how markets work, how risk works, and how to keep emotions out of the process.',
+  'Bulls2Bear was founded by two Chartered Accountants with a combined 28 years of experience in the derivatives market. We turn that experience into structured, practical lessons for Indian learners.',
+  'We teach concepts, tools and risk management. We do not give stock tips, buy or sell calls, or personalised investment advice.',
 ];
 
-export const vision = 'To become a trusted financial ecosystem empowering individuals and investors through knowledge, smarter investment strategies and sustainable wealth creation.';
-export const mission = 'To simplify financial markets, deliver practical stock market education and promote disciplined investment approaches that enable informed decisions and long-term wealth growth.';
+export const vision = 'To be India\'s most trusted place to learn how financial markets really work: clearly, honestly and without hype.';
+export const mission = 'To simplify financial markets through structured, practical education, so learners understand risk and make their own informed decisions.';
 
 export const standFor = [
-  { ic: '📈', t: 'Stock Market Education', d: 'Building practical knowledge of equity markets, technical analysis and market dynamics.', accent: 'green' },
-  { ic: '⚖️', t: 'Derivatives & F&O Strategies', d: 'Understanding futures, options, strategy development and risk management.', accent: 'gold' },
-  { ic: '💼', t: 'Investment Solutions', d: 'Promoting informed investment decisions across different asset classes.', accent: 'cyan' },
-  { ic: '🏛️', t: 'HNI Wealth Growth', d: 'Focusing on strategic wealth management approaches, portfolio growth and investment opportunities for High-Net-Worth Individuals.', accent: 'violet' },
-  { ic: '💪', t: 'Financial Empowerment', d: 'Helping individuals develop the knowledge and confidence to make informed financial decisions.', accent: 'pink' },
+  { ic: '📈', t: 'Stock Market Education', d: 'How equity markets work: exchanges, indices, orders, charts and market dynamics.', accent: 'green' },
+  { ic: '⚖️', t: 'Derivatives Education', d: 'Futures and options explained from first principles, with risk front and centre.', accent: 'gold' },
+  { ic: '🛡️', t: 'Risk Management', d: 'Position sizing, stop-losses, journaling and the maths of losses, before any strategy.', accent: 'cyan' },
+  { ic: '🧠', t: 'Trading Psychology', d: 'Discipline, process and emotional control: the skills most traders skip.', accent: 'violet' },
+  { ic: '💪', t: 'Financial Literacy', d: 'Helping individuals build the knowledge and confidence to make their own informed decisions.', accent: 'pink' },
 ];
 
 export const whatWeDo = [
-  { ic: '🎓', t: 'Educate', d: 'Stock market, derivatives, F&O and technical analysis training.', accent: 'green', href: '/academy' },
-  { ic: '🚀', t: 'Empower', d: 'Investment knowledge, market insights and strategic financial learning.', accent: 'gold', href: '/research' },
-  { ic: '🌱', t: 'Enable', d: 'Wealth creation approaches and investment solutions for individuals and HNIs.', accent: 'cyan', href: '/contact' },
+  { ic: '🎓', t: 'Educate', d: 'Structured courses on the stock market, derivatives, F&O and technical analysis.', accent: 'green', href: '/academy' },
+  { ic: '🚀', t: 'Explain', d: 'Plain-language explainers for every market segment, using historical examples only.', accent: 'gold', href: '/research' },
+  { ic: '🌱', t: 'Engage', d: 'Free shorts, a weekly newsletter and live learning sessions with Q&A.', accent: 'cyan', href: '/newsletter' },
 ];
 
 export const howWeDoIt = [
-  { ic: '🧑‍🏫', t: 'Experience-driven learning', d: 'Practical, experience-driven learning led by market professionals.' },
-  { ic: '🎙️', t: 'Structured training', d: 'Structured training, webinars and hands-on market analysis.' },
-  { ic: '🔬', t: 'Research-oriented', d: 'Research-oriented investment insights and strategic approaches.' },
-  { ic: '🛡️', t: 'Discipline & risk first', d: 'Focus on risk management, disciplined investing and long-term wealth creation.' },
+  { ic: '🧑‍🏫', t: 'Experience-led teaching', d: 'Lessons built from decades of real derivatives-market experience.' },
+  { ic: '🎙️', t: 'Structured learning', d: 'Courses, learning paths, shorts and live sessions, from beginner to advanced.' },
+  { ic: '📚', t: 'Historical examples', d: 'Concepts taught with past market data (at least 30 days old), never live tips.' },
+  { ic: '🛡️', t: 'Risk first', d: 'Every course puts risk and capital protection before returns.' },
 ];
 
-
+/** Founders: add full names and photos (public/team/<file>.jpg) here. Initials show until a photo is set. */
 export const team = [
-  { name: 'CA A. Prajapati', initials: 'AP', role: 'Co-Founder', exp: '18 years in derivatives', bio: 'With 18 years of experience in the derivatives market, CA A. Prajapati brings extensive knowledge of stock markets, options and futures, investment strategies, technical analysis and risk management. His approach focuses on disciplined market participation, strategic investing and long-term wealth creation.', accent: 'green' },
-  { name: 'CA A. Dixit', initials: 'AD', role: 'Co-Founder', exp: '10 years in derivatives', bio: 'With 10 years of experience in the derivatives market, CA A. Dixit brings strong knowledge of stock markets, derivatives, investment opportunities and financial strategies. His focus includes identifying market opportunities, developing structured investment approaches and supporting wealth growth.', accent: 'gold' },
+  { name: 'CA A. Prajapati', initials: 'AP', photo: '', role: 'Co-Founder', exp: '18 years in derivatives', bio: 'With 18 years of experience in the derivatives market, CA A. Prajapati teaches stock-market basics, options and futures, technical analysis and risk management. His teaching focuses on discipline, process and understanding risk before return.', accent: 'green' },
+  { name: 'CA A. Dixit', initials: 'AD', photo: '', role: 'Co-Founder', exp: '10 years in derivatives', bio: 'With 10 years of experience in the derivatives market, CA A. Dixit teaches derivatives, market structure and structured, rules-based thinking about risk. His focus is helping learners understand how markets work before they participate.', accent: 'gold' },
 ];
+
+/**
+ * Legal and grievance details required on the site for an online seller in India.
+ * Founders: fill these in. While legalName is empty, legal pages show a "details being added" note.
+ */
+export const business = {
+  legalName: '',            // e.g. 'Bulls2Bear Education LLP'
+  entityType: '',           // e.g. 'LLP', 'Private Limited Company', 'Proprietorship'
+  registeredAddress: '',    // registered office address
+  gstin: '',                // leave empty if not GST-registered
+  grievance: { name: '', designation: 'Grievance Officer', email: 'info@bulls2bear.com', phone: '' },
+};
+
+/** WhatsApp number for the "Ask on WhatsApp" buttons, digits only with country code (e.g. '919136089690'). Empty hides the buttons. */
+export const whatsappNumber: string | null = null;

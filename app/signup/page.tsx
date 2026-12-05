@@ -4,7 +4,7 @@ import AuthShell from '@/components/AuthShell';
 import AuthForm from '@/components/AuthForm';
 import { getCurrentUser } from '@/lib/auth';
 
-export const metadata = { title: 'Create your account' };
+export const metadata = { title: 'Create your free account', description: 'Create a free bulls2bear account: start the free Market Basics course, save your progress and get free lessons.', alternates: { canonical: '/signup' } };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;

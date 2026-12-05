@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
-import { allSwitches, num } from '@/lib/settings';
+import { allSwitches, num, getRaw } from '@/lib/settings';
 import { ACTION_LABEL } from '@/lib/audit';
 import { STAFF_ROLES } from '@/lib/roles';
 import { paymentsLive } from '@/lib/config';
@@ -15,10 +15,11 @@ export default async function ControlPage({ searchParams }: { searchParams: Prom
   const user = await requireStaff('control.board', '/admin/control');
   const { member, days: d } = await searchParams;
   const days = Math.min(3650, Math.max(1, Number(d) || 7));
-  const [switches, alertPercent, dailyLimit, team, logs, usage] = await Promise.all([
+  const [switches, alertPercent, dailyLimit, offerUntil, team, logs, usage] = await Promise.all([
     allSwitches(),
     num('storage.alertPercent'),
     num('newsletter.dailyLimit'),
+    getRaw('pricing.offerUntil'),
     prisma.user.findMany({ where: { role: { in: STAFF_ROLES } }, orderBy: [{ role: 'desc' }, { createdAt: 'asc' }] }),
     prisma.auditLog.findMany({
       where: { ...(member && { userId: member }), createdAt: { gte: new Date(Date.now() - days * 864e5) } },
@@ -35,6 +36,7 @@ export default async function ControlPage({ searchParams }: { searchParams: Prom
         switches={switches.map((s) => ({ key: s.key, label: s.label, desc: s.desc, group: s.group, on: s.on }))}
         alertPercent={alertPercent}
         dailyLimit={dailyLimit}
+        offerUntil={offerUntil ?? ''}
         status={{ razorpayKeys: paymentsLive(), cloudinary: cloudinaryReady(), usage: usage ? `${usage.percent.toFixed(1)}% used` : null }}
         team={team.map((t) => ({ id: t.id, name: t.name, email: t.email, role: t.role, disabled: t.disabled, mustChangePassword: t.mustChangePassword, lastSeen: seen.get(t.id)?.toISOString() ?? null }))}
         filter={{ member: member ?? '', days }}

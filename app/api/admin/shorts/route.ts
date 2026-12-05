@@ -5,6 +5,7 @@ import { json } from '@/lib/security';
 import { audit } from '@/lib/audit';
 import { sourceSchema, resolveSource, slugify } from '@/lib/videoInput';
 import { shortFields } from '@/lib/adminSchemas';
+import { refreshPublic } from '@/lib/refresh';
 
 
 /** Post a new short (free, under a minute). Everyone on the team can post. */
@@ -21,5 +22,6 @@ export async function POST(req: NextRequest) {
   const last = await prisma.short.aggregate({ _max: { sortOrder: true } });
   const s = await prisma.short.create({ data: { ...d, courseSlug: d.courseSlug || null, slug, sortOrder: (last._max.sortOrder ?? -1) + 1, ...src } });
   await audit(g.user, 'short.create', s.title, { source: src.videoSource });
+  refreshPublic();
   return json({ ok: true, id: s.id }, 201);
 }

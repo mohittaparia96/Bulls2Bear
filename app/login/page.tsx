@@ -5,7 +5,7 @@ import AuthForm from '@/components/AuthForm';
 import { getCurrentUser } from '@/lib/auth';
 import { isDeployed } from '@/lib/config';
 
-export const metadata = { title: 'Log in' };
+export const metadata = { title: 'Log in', description: 'Log in to your bulls2bear account to continue your stock-market courses.', robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;

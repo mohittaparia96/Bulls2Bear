@@ -5,6 +5,7 @@ import { json } from '@/lib/security';
 import { audit } from '@/lib/audit';
 import { slugify } from '@/lib/videoInput';
 import { courseFields } from '@/lib/adminSchemas';
+import { refreshPublic } from '@/lib/refresh';
 
 
 /** Create a course (admins only). New courses start unpublished until videos are added. */
@@ -26,5 +27,6 @@ export async function POST(req: NextRequest) {
     },
   });
   await audit(g.user, 'course.create', course.title, { price: d.price, published: d.published });
+  refreshPublic();
   return json({ ok: true, id: course.id, slug }, 201);
 }

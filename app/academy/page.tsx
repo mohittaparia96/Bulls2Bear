@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getCurrentUser } from '@/lib/auth';
-import { listCourses, ownedCourseIds } from '@/lib/queries';
+import { listCourses } from '@/lib/queries';
 import CourseCard from '@/components/CourseCard';
 import { minutes } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Academy — learning paths', description: 'bulls2bear Beginner, Intermediate and Advanced learning paths: the right courses, in the right order.' };
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Academy — learning paths', description: 'bulls2bear Beginner, Intermediate and Advanced learning paths: the right courses, in the right order.', alternates: { canonical: '/academy' } };
+export const revalidate = 300;
 
 // Edit the order of courses in each path here.
 const paths = [
@@ -19,8 +18,7 @@ const paths = [
 ];
 
 export default async function AcademyPage() {
-  const user = await getCurrentUser();
-  const [all, owned] = await Promise.all([listCourses(), ownedCourseIds(user)]);
+  const all = await listCourses();
 
   return (
     <>
@@ -49,7 +47,7 @@ export default async function AcademyPage() {
               </div>
               <div className="course-grid">
                 {courses.map((c, i) => (
-                  <div key={c.id} className="path-step"><span className="path-n">Step {i + 1}</span><CourseCard course={c} index={i} owned={owned.has(c.id)} /></div>
+                  <div key={c.id} className="path-step"><span className="path-n">Step {i + 1}</span><CourseCard course={c} index={i} /></div>
                 ))}
               </div>
             </div>

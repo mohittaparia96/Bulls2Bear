@@ -3,29 +3,27 @@ import Image from 'next/image';
 import CourseCard from '@/components/CourseCard';
 import ShortCard from '@/components/ShortCard';
 import AjaxForm from '@/components/AjaxForm';
-import { getCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { listCourses, ownedCourseIds, siteStats, firstFreeChapter } from '@/lib/queries';
+import { listCourses, siteStats, firstFreeChapter } from '@/lib/queries';
 import { faqs } from '@/data/faq';
+import { paymentsOpen } from '@/lib/payments';
+import { orgJsonLd, faqJsonLd } from '@/lib/seo';
+import { config } from '@/lib/config';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export const metadata = { alternates: { canonical: '/' } };
 
 const ticker = [
   ['🚀', 'LEARN THE BASICS'], ['🕯️', 'READ THE CHARTS'], ['⚡', 'UNDERSTAND F&O'], ['🛡️', 'MANAGE YOUR RISK'],
   ['🧠', 'MASTER YOUR MINDSET'], ['🌱', 'INVEST FOR THE LONG RUN'], ['🎁', 'START FREE TODAY'],
 ];
 
-const quotes = [
-  ['Rohan M.', 'Software engineer, Pune', 'I had been “trading” options for a year without understanding theta. The Greeks course genuinely changed how I size positions.', 'green'],
-  ['Sneha K.', 'CA student, Jaipur', 'Clear, calm and no hype. The shorts are perfect on my commute, and the foundations course filled in all the gaps.', 'gold'],
-  ['Arjun P.', 'Business owner, Indore', 'The chart checklist alone was worth it. I now journal every trade and my mistakes are finally visible to me.', 'violet'],
-];
 
 export default async function Home() {
-  const user = await getCurrentUser();
-  const [courses, owned, stats, free, shorts] = await Promise.all([
-    listCourses(), ownedCourseIds(user), siteStats(), firstFreeChapter(),
+  const [courses, stats, free, shorts, paymentsOn] = await Promise.all([
+    listCourses(), siteStats(), firstFreeChapter(),
     prisma.short.findMany({ where: { published: true }, orderBy: { sortOrder: 'asc' }, take: 8 }),
+    paymentsOpen(),
   ]);
   const freeHref = free ? `/learn/${free.course.slug}/${free.slug}` : '/courses';
   const freeCourse = courses.find((c) => c.pricePaise === 0);
@@ -41,7 +39,7 @@ export default async function Home() {
         </svg>
         <div className="wrap hero-inner">
           <div>
-            <span className="eyebrow"><span className="dot" /> India’s most energetic market academy</span>
+            <span className="eyebrow"><span className="dot" /> Stock-market education · No tips, no hype</span>
             <h1>Learn the market.<br /><em className="grad-text">Before you trade it.</em></h1>
             <p className="lead">Fun, practical video lessons on stock-market basics, charts, futures &amp; options and trading psychology — from 60-second shorts to full courses.</p>
             <div className="hero-actions">
@@ -50,16 +48,16 @@ export default async function Home() {
             </div>
             <div className="hero-trust">
               <span>🎁 {stats.free} free lessons</span>
-              <span>♾️ Lifetime access</span>
-              <span>💳 UPI &amp; cards via Razorpay</span>
+              <span>🛡️ Education only, no stock tips</span>
+              {paymentsOn && <span>💳 UPI &amp; cards via Razorpay</span>}
             </div>
           </div>
           <div className="hero-visual">
             <div className="hero-banner">
               <Image src="/logo-wide.jpg" alt="bulls2bear — a bull and a bear face off over a candlestick chart" width={840} height={440} priority />
-              <span className="live"><i /> LEARNING LIVE</span>
+              <span className="live"><i /> LEARN AT YOUR PACE</span>
             </div>
-            <div className="float-chip chip-1"><span className="ic">📈</span><span><span className="muted">NIFTY 50</span><b className="green">▲ 0.84%</b></span></div>
+            <div className="float-chip chip-1"><span className="ic">🛡️</span><span><span className="muted">Lesson 1</span><b className="green">Risk before return</b></span></div>
             <div className="float-chip chip-2"><span className="ic">🏆</span><span><span className="muted">Chapter unlocked</span><b>Option Greeks</b></span></div>
             <div className="float-chip chip-3"><span className="ic">⚡</span><span><span className="muted">New short</span><b>Theta in 42s</b></span></div>
           </div>
@@ -94,7 +92,7 @@ export default async function Home() {
             <p>From your first market order to option Greeks — structured courses with free preview chapters in every one.</p>
           </div>
           <div className="course-grid">
-            {courses.slice(0, 6).map((c, i) => <CourseCard key={c.id} course={c} index={i} owned={owned.has(c.id)} />)}
+            {courses.slice(0, 6).map((c, i) => <CourseCard key={c.id} course={c} index={i} />)}
           </div>
           <div className="center" style={{ marginTop: 36 }}>
             <Link href="/courses" className="btn btn-ghost btn-lg">Browse &amp; filter all {courses.length} courses →</Link>
@@ -171,8 +169,8 @@ export default async function Home() {
             <p className="muted" style={{ fontSize: 17, margin: '18px 0 28px' }}>Everything you need to actually learn — and nothing that distracts you from it.</p>
             <div className="feature-list">
               <div className="feature acc-green"><div className="ic">⏯️</div><div><h4>Resume where you left off</h4><p>Progress is saved automatically on every device.</p></div></div>
-              <div className="feature acc-gold"><div className="ic">📊</div><div><h4>Real charts, real examples</h4><p>Lessons built on Indian market data — Nifty, Bank Nifty and F&amp;O chains.</p></div></div>
-              <div className="feature acc-violet"><div className="ic">🔐</div><div><h4>Secure, ad-free streaming</h4><p>HD video, protected and personally watermarked for your account.</p></div></div>
+              <div className="feature acc-gold"><div className="ic">📊</div><div><h4>Real charts, historical examples</h4><p>Concepts taught on past Indian market charts (at least 30 days old). Never live tips.</p></div></div>
+              <div className="feature acc-violet"><div className="ic">🔐</div><div><h4>Ad-free, personal streaming</h4><p>HD video in your account, with your personal watermark on every lesson.</p></div></div>
             </div>
           </div>
           <div className="security-card reveal">
@@ -182,9 +180,8 @@ export default async function Home() {
               <span className="play">▶</span>
             </div>
             <div className="lock-list">
-              <span>Encrypted video streams</span><span>Moving personal watermark</span>
-              <span>No download links</span><span>Short-lived signed URLs</span>
-              <span>2-device login limit</span><span>Session-bound playback</span>
+              <span>Moving personal watermark</span><span>Streams in your account</span>
+              <span>2-device login limit</span><span>Access checked on every lesson</span>
             </div>
           </div>
         </div>
@@ -200,8 +197,8 @@ export default async function Home() {
               {[
                 ['🎬', 'On-demand video lessons', 'Revisit concepts and learn at a pace that works for you.', 'green'],
                 ['📐', 'Technical lectures', 'Price action, chart patterns, indicators and market structure.', 'cyan'],
-                ['🧑‍🏫', 'Live online classes', 'Interactive sessions with time for questions and discussion.', 'gold'],
-                ['🎤', 'Webinars & workshops', 'Focused sessions on market concepts, F&O and risk awareness.', 'pink'],
+                ['🧑‍🏫', 'Live classes (coming soon)', 'Interactive sessions with time for questions. Register interest to hear first.', 'gold'],
+                ['🎤', 'Free webinars (coming soon)', 'Focused sessions on market concepts, F&O and risk awareness.', 'pink'],
               ].map(([ic, t, d, a]) => (
                 <div className={`feature acc-${a}`} key={t}><div className="ic">{ic}</div><div><h4>{t}</h4><p>{d}</p></div></div>
               ))}
@@ -228,50 +225,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ───────── TESTIMONIALS ───────── */}
-      <section className="section section-alt">
-        <div className="wrap">
-          <div className="section-head">
-            <div><span className="kicker">💬 Learner stories</span><h2>Clarity over<br /><em>noise.</em></h2></div>
-            <p>What learners say after replacing random tips with structured learning. <span style={{ fontSize: 12, color: 'var(--dim)' }}>(Illustrative reviews for preview)</span></p>
-          </div>
-          <div className="quotes">
-            {quotes.map(([n, r, q, a]) => (
-              <figure className={`quote acc-${a} reveal`} key={n} style={{ margin: 0 }}>
-                <span className="stars">★★★★★</span>
-                <p>“{q}”</p>
-                <figcaption className="who"><span className="avatar">{n[0]}</span><span><b>{n}</b><small>{r}</small></span></figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── FINANCIAL SERVICES (from founders' brief) ───────── */}
-      <section className="section" id="services">
-        <div className="wrap">
-          <div className="section-head">
-            <div><span className="kicker">🧭 Beyond courses</span><h2>Make informed<br /><em>financial choices.</em></h2></div>
-            <p>Explore financial-services information and request a conversation with our team.</p>
-          </div>
-          <div className="steps" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-            {[
-              ['🎯', 'Investment learning', 'Understand asset classes, diversification, risk and long-term investing principles.', 'green'],
-              ['🗂️', 'Financial planning enquiries', 'Share your requirements and ask about available financial-planning support.', 'gold'],
-              ['🧑‍💼', 'Advisory information', 'Request details about advisory services, eligibility, scope and applicable disclosures.', 'cyan'],
-            ].map(([ic, t, d, a]) => (
-              <Link href="/contact" className={`step acc-${a} reveal`} key={t}>
-                <div className="ic">{ic}</div><h3>{t}</h3><p>{d}</p>
-                <p className="link" style={{ marginTop: 16, fontSize: 14 }}>Enquire →</p>
-              </Link>
-            ))}
-          </div>
-          <p className="notice info" style={{ marginTop: 28 }}>
-            <b>Important:</b> bulls2bear does not provide personalised investment recommendations through this website. Advisory, research,
-            portfolio management or distribution services, if offered, will be subject to applicable SEBI registrations and disclosures. No returns are guaranteed.
-          </p>
-        </div>
-      </section>
+      {/* Learner reviews go here once real, consented reviews exist (no illustrative or invented reviews). */}
 
       {/* ───────── FAQ ───────── */}
       <section className="section section-alt" id="faq">
@@ -303,6 +257,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd(config.appUrl) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd() }} />
     </>
   );
 }

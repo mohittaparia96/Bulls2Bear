@@ -47,7 +47,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {courses.length > 0 && <Group title="🎓 Courses">{courses.map((c) => <Hit key={c.id} href={`/courses/${c.slug}`} icon={c.icon} title={c.title} sub={`${c.category} · ${c.level}`} />)}</Group>}
       {chapters.length > 0 && <Group title="📖 Lessons">{chapters.map((ch) => <Hit key={ch.id} href={`/courses/${ch.course.slug}`} icon={ch.isFree ? '🎁' : '🔒'} title={ch.title} sub={`${ch.course.title}${ch.isFree ? ' · Free preview' : ''}`} />)}</Group>}
       {shorts.length > 0 && <Group title="⚡ Shorts">{shorts.map((s) => <Hit key={s.id} href={`/shorts?play=${s.slug}`} icon={s.emoji} title={s.title} sub={`${s.category} · ${s.durationSec}s`} />)}</Group>}
-      {research.length > 0 && <Group title="🔬 Research">{research.map((s) => <Hit key={s.slug} href={`/research/${s.slug}`} icon={s.icon} title={s.title} sub={s.tagline} />)}</Group>}
+      {research.length > 0 && <Group title="📘 Market explainers">{research.map((s) => <Hit key={s.slug} href={`/research/${s.slug}`} icon={s.icon} title={s.title} sub={s.tagline} />)}</Group>}
       {pages.length > 0 && <Group title="🧭 Pages">{pages.map((p) => <Hit key={p.href + p.label} href={p.href} icon={p.icon} title={p.label} sub={p.section} />)}</Group>}
     </div>
   );

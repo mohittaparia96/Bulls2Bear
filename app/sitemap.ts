@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { segments } from '@/data/research';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.APP_URL || 'https://bulls2bear.com';
@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.newsletter.findMany({ where: { status: 'PUBLISHED' }, select: { slug: true } }),
   ]);
   return [
-    '', '/courses', '/shorts', '/academy', '/research', ...segments.map((s) => `/research/${s.slug}`), '/about', '/join', '/support', '/app', '/contact', '/newsletter', '/terms', '/privacy', '/refund-policy', '/disclaimer',
+    '', '/courses', '/shorts', '/academy', '/research', ...segments.map((s) => `/research/${s.slug}`), '/about', '/join', '/support', '/contact', '/newsletter', '/terms', '/privacy', '/refund-policy', '/disclaimer',
     ...courses.map((c) => `/courses/${c.slug}`),
     ...letters.map((l) => `/newsletter/${l.slug}`),
   ].map((p) => ({ url: `${base}${p}` }));

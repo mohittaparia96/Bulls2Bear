@@ -2,13 +2,13 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { segments } from '@/data/research';
 
-export const metadata: Metadata = { title: 'Research', description: 'Plain-language explainers for stocks, derivatives, commodities, currency, mutual funds and IPOs.' };
+export const metadata: Metadata = { title: 'Market explainers', description: 'Plain-language, education-only explainers for stocks, derivatives, commodities, currency, mutual funds and IPOs.', alternates: { canonical: '/research' } };
 
 export default function ResearchPage() {
   return (
     <>
       <section className="page-head wrap">
-        <span className="kicker">🔬 Research hub</span>
+        <span className="kicker">📘 Market explainers</span>
         <h1>Understand every <span className="grad-text">market segment.</span></h1>
         <p style={{ maxWidth: 680 }}>Six segments, explained in plain language: how each market works, the concepts that matter and what to keep an eye on.</p>
       </section>

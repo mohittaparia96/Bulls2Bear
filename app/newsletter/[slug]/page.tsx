@@ -2,22 +2,21 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/lib/auth';
-import { isStaff } from '@/lib/roles';
 import AjaxForm from '@/components/AjaxForm';
 import { renderNewsletter, readMinutes, plainNewsletter } from '@/lib/newsletterFormat';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+// Issues are rendered on first visit, then served from the cache.
+export function generateStaticParams() { return []; }
 
 type P = { params: Promise<{ slug: string }> };
 
 async function load(slug: string) {
   const n = await prisma.newsletter.findUnique({ where: { slug } });
   if (!n) return null;
-  if (n.status === 'PUBLISHED') return n;
-  // Team members can open drafts and pending issues to check them.
-  const u = await getCurrentUser();
-  return u && isStaff(u.role) ? n : null;
+  // Only published issues are public; the team previews drafts in Admin › Newsletters.
+  return n.status === 'PUBLISHED' ? n : null;
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -26,8 +25,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: n.title,
     description: n.summary || plainNewsletter(n.body).slice(0, 160),
+    alternates: { canonical: `/newsletter/${n.slug}` },
     openGraph: { title: n.title, description: n.summary || undefined, images: n.coverUrl ? [n.coverUrl] : undefined, type: 'article' },
-    ...(n.status !== 'PUBLISHED' && { robots: { index: false } }),
   };
 }
 
@@ -36,7 +35,6 @@ export default async function NewsletterIssue({ params }: P) {
   if (!n) notFound();
   return (
     <div className="wrap" style={{ paddingBottom: 90 }}>
-      {n.status !== 'PUBLISHED' && <p className="admin-note note-warning" style={{ marginTop: 24 }}><span>Team preview: this issue is <b>not public</b> yet ({n.status.toLowerCase()}).</span></p>}
       <article className="nl-article">
         <Link href="/newsletter" className="muted" style={{ fontSize: 14 }}>← All issues</Link>
         <p className="eyebrow" style={{ marginTop: 18 }}>bulls2bear weekly · {n.publishedAt ? n.publishedAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Draft'} · {readMinutes(n.body)} min read</p>

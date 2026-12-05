@@ -45,7 +45,7 @@ export default async function Dashboard() {
         const next = course.chapters.find((c) => !done.has(c.id)) ?? course.chapters[0];
         return (
           <div className={`my-course course-card acc-${course.accent}`} key={course.id} style={{ transform: 'none' }}>
-            <CourseThumb course={course} seed={allCourses.findIndex((c) => c.id === course.id) + 3} owned />
+            <CourseThumb course={course} seed={allCourses.findIndex((c) => c.id === course.id) + 3} />
             <div>
               <span className="kicker" style={{ fontSize: 11 }}>{course.category}</span>
               <h3 style={{ marginTop: 6 }}>{course.title}</h3>

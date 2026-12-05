@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { socials } from '@/data/site';
 import AjaxForm from '@/components/AjaxForm';
 
-export const metadata: Metadata = { title: 'Join 2 Grow — community', description: 'Follow bulls2bear on LinkedIn, YouTube, Telegram, Instagram, WhatsApp and X, and get our weekly newsletter.' };
+export const metadata: Metadata = { title: 'Join 2 Grow — community', description: 'Follow bulls2bear on LinkedIn, YouTube, Telegram, Instagram, WhatsApp and X, and get our weekly newsletter.', alternates: { canonical: '/join' } };
 
 const accents = ['violet', 'pink', 'cyan', 'gold', 'green', 'lime'];
 

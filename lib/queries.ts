@@ -2,13 +2,18 @@ import 'server-only';
 import { prisma } from './prisma';
 import type { CurrentUser } from './auth';
 import { isStaff } from './roles';
+import { launchOffer, shownMrp } from './pricing';
 
 export async function listCourses() {
-  return prisma.course.findMany({
-    where: { published: true },
-    orderBy: { sortOrder: 'asc' },
-    include: { chapters: { select: { durationSec: true, isFree: true }, orderBy: { sortOrder: 'asc' } } },
-  });
+  const [courses, offer] = await Promise.all([
+    prisma.course.findMany({
+      where: { published: true },
+      orderBy: { sortOrder: 'asc' },
+      include: { chapters: { select: { durationSec: true, isFree: true }, orderBy: { sortOrder: 'asc' } } },
+    }),
+    launchOffer(),
+  ]);
+  return courses.map((c) => ({ ...c, mrpPaise: shownMrp(c.pricePaise, c.mrpPaise, offer.active) }));
 }
 
 export async function ownedCourseIds(user: CurrentUser | null): Promise<Set<string>> {

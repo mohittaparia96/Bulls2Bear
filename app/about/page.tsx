@@ -5,8 +5,8 @@ import { siteStats } from '@/lib/queries';
 import { prisma } from '@/lib/prisma';
 import { team, vision, mission, contact, phones, intro, tagline, standFor, whatWeDo, howWeDoIt } from '@/data/site';
 
-export const metadata: Metadata = { title: 'About us', description: 'Bulls2Bear – Trade Smart. Learn. Grow. Founded by CA A. Prajapati and CA A. Dixit, with 28 years of combined derivatives-market experience.' };
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'About us', description: 'bulls2bear is a stock-market education platform founded by two Chartered Accountants with 28 years of combined derivatives-market experience. Education only, no tips.', alternates: { canonical: '/about' } };
+export const revalidate = 300;
 
 const material = [
   { ic: '🚀', t: 'Free starter course', d: 'Market Basics Starter Kit: 4 free lessons.', href: '/courses/market-basics-starter', cta: 'Start free' },
@@ -52,7 +52,7 @@ export default async function AboutPage() {
           <div className="team founders">
             {team.map((m) => (
               <div className={`member acc-${m.accent} reveal`} key={m.name}>
-                <span className="avatar">{m.initials}</span>
+                {m.photo ? <img src={m.photo} alt={m.name} className="avatar" style={{ objectFit: 'cover' }} /> : <span className="avatar">{m.initials}</span>}
                 <h3>{m.name}</h3>
                 <span className="kicker" style={{ marginTop: 10 }}>{m.role}</span>
                 <div><span className="chip" style={{ marginTop: 12 }}>{m.exp}</span></div>
@@ -114,7 +114,7 @@ export default async function AboutPage() {
         <div className="wrap">
           <div className="section-head">
             <div><span className="kicker">🪜 How we do it</span><h2>Our <em>approach.</em></h2></div>
-            <p>Practical, research-oriented and risk-first.</p>
+            <p>Practical, structured and risk-first.</p>
           </div>
           <div className="how-grid">
             {howWeDoIt.map((h, i) => (

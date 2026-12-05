@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { inr, minutes, discountPct } from '@/lib/format';
+import { IfOwned } from './OwnedState';
 
 export type CardCourse = {
-  slug: string; title: string; description: string; category: string; level: string; icon: string; accent: string;
+  id: string; slug: string; title: string; description: string; category: string; level: string; icon: string; accent: string;
   pricePaise: number; mrpPaise: number; chapters: { durationSec: number; isFree: boolean }[];
 };
 
@@ -29,7 +30,7 @@ export function Candles({ seed = 1 }: { seed?: number }) {
   );
 }
 
-export function CourseThumb({ course, seed, owned }: { course: Pick<CardCourse, 'icon' | 'category' | 'chapters' | 'pricePaise'>; seed: number; owned?: boolean }) {
+export function CourseThumb({ course, seed }: { course: Pick<CardCourse, 'id' | 'icon' | 'category' | 'chapters' | 'pricePaise'>; seed: number }) {
   const free = course.chapters.filter((c) => c.isFree).length;
   return (
     <div className="course-thumb">
@@ -37,20 +38,21 @@ export function CourseThumb({ course, seed, owned }: { course: Pick<CardCourse, 
       <span className="icon">{course.icon}</span>
       <div className="badges">
         <span className="pill accent">{course.category}</span>
-        {owned ? <span className="pill owned">✓ Owned</span>
-          : course.pricePaise === 0 ? <span className="pill free">100% Free</span>
-          : free > 0 && <span className="pill">▶ {free} free</span>}
+        <IfOwned courseId={course.id} owned={course.pricePaise > 0 ? <span className="pill owned">✓ Owned</span> : <span className="pill free">100% Free</span>}>
+          {course.pricePaise === 0 ? <span className="pill free">100% Free</span>
+            : free > 0 && <span className="pill">▶ {free} free</span>}
+        </IfOwned>
       </div>
     </div>
   );
 }
 
-export default function CourseCard({ course, index, owned }: { course: CardCourse; index: number; owned?: boolean }) {
+export default function CourseCard({ course, index }: { course: CardCourse; index: number }) {
   const total = course.chapters.reduce((s, c) => s + c.durationSec, 0);
   const off = discountPct(course.pricePaise, course.mrpPaise);
   return (
     <Link href={`/courses/${course.slug}`} className={`course-card acc-${course.accent} reveal`}>
-      <CourseThumb course={course} seed={index + 3} owned={owned} />
+      <CourseThumb course={course} seed={index + 3} />
       <div className="course-body">
         <h3>{course.title}</h3>
         <p>{course.description}</p>
@@ -60,9 +62,10 @@ export default function CourseCard({ course, index, owned }: { course: CardCours
           <span>🎯 {course.level}</span>
         </div>
         <div className="course-foot">
-          {owned ? <span className="price green" style={{ fontSize: 17 }}>Continue learning</span>
-            : course.pricePaise === 0 ? <span className="price free-price">FREE</span>
-            : <span className="price">{inr(course.pricePaise)}{off > 0 && <><s>{inr(course.mrpPaise)}</s><span className="off">{off}% OFF</span></>}</span>}
+          <IfOwned courseId={course.id} owned={<span className="price green" style={{ fontSize: 17 }}>Continue learning</span>}>
+            {course.pricePaise === 0 ? <span className="price free-price">FREE</span>
+              : <span className="price">{inr(course.pricePaise)}{off > 0 && <><s>{inr(course.mrpPaise)}</s><span className="off">{off}% OFF</span></>}</span>}
+          </IfOwned>
           <span className="card-arrow">→</span>
         </div>
       </div>

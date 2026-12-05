@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { contact, phones } from '@/data/site';
 import { faqs } from '@/data/faq';
 
-export const metadata: Metadata = { title: 'Support', description: 'Email, phone and answers to common questions about bulls2bear courses, payments and access.' };
+export const metadata: Metadata = { title: 'Support', description: 'Email, phone and answers to common questions about bulls2bear courses, payments and access.', alternates: { canonical: '/support' } };
 
 export default function SupportPage() {
   return (

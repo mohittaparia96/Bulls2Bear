@@ -36,6 +36,7 @@ export default function BuyButton({ courseId, courseSlug, price, loggedIn, label
       const { ok, data } = await post('/api/checkout/create', { courseId });
       if (!ok) { if (data.owned) router.refresh(); throw new Error(data.error); }
 
+      window.dispatchEvent(new CustomEvent('b2b:track', { detail: { event: 'begin_checkout', value: price / 100 } }));
       if (data.mode === 'demo') { setBusy(false); setDemo(data); return; }
 
       if (!(await loadRazorpay()) || !window.Razorpay) throw new Error('Could not load Razorpay. Check your connection and try again.');
@@ -46,7 +47,7 @@ export default function BuyButton({ courseId, courseSlug, price, loggedIn, label
         handler: async (resp: Record<string, string>) => {
           setBusy(true);
           const v = await post('/api/checkout/verify', resp);
-          if (v.ok) { router.push(v.data.redirect); router.refresh(); } else { setErr(v.data.error); setBusy(false); }
+          if (v.ok) { window.dispatchEvent(new CustomEvent('b2b:track', { detail: { event: 'purchase', value: price / 100 } })); router.push(v.data.redirect); router.refresh(); } else { setErr(v.data.error); setBusy(false); }
         },
         modal: { ondismiss: () => setBusy(false) },
       });

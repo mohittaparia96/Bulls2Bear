@@ -2,48 +2,56 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
-import { isStaff } from '@/lib/roles';
-import { getCurrentUser, hasCourseAccess } from '@/lib/auth';
 import { CourseThumb } from '@/components/CourseCard';
-import BuyButton from '@/components/BuyButton';
+import CourseBuyBox, { ChapterAction, ChapterNum, ChapterState, MobileBuyBar } from '@/components/CourseBuyBox';
 import ShortCard from '@/components/ShortCard';
-import { inr, minutes, discountPct } from '@/lib/format';
+import { minutes, discountPct } from '@/lib/format';
+import { launchOffer, shownMrp } from '@/lib/pricing';
+import { paymentsOpen } from '@/lib/payments';
+import { config } from '@/lib/config';
+import { whatsappNumber } from '@/data/site';
+import { courseJsonLd } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+// Cached and shared by all visitors; personal parts (owned, progress) load in the browser.
+export const revalidate = 300;
+export function generateStaticParams() { return []; }
 
-// Drafts (unpublished courses) are visible to the team only, so they can preview before publishing.
-const getCourse = async (slug: string) => {
-  const staff = isStaff((await getCurrentUser())?.role);
-  return prisma.course.findFirst({ where: { slug, ...(staff ? {} : { published: true }) }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } });
-};
+// Only published courses are public. The team previews drafts through the video manager.
+const getCourse = (slug: string) =>
+  prisma.course.findFirst({ where: { slug, published: true }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = await getCourse((await params).slug);
-  return c ? { title: c.title, description: c.description } : {};
+  if (!c) return {};
+  const desc = c.description.length > 158 ? `${c.description.slice(0, 155)}…` : c.description;
+  return {
+    title: c.title, description: desc,
+    alternates: { canonical: `/courses/${c.slug}` },
+    openGraph: { title: `${c.title} · bulls2bear`, description: desc, images: [`/og/course/${c.slug}`], type: 'website' },
+  };
 }
 
-export default async function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ purchased?: string }> }) {
+export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { purchased } = await searchParams;
   const course = await getCourse(slug);
   if (!course) notFound();
 
-  const user = await getCurrentUser();
-  const owned = await hasCourseAccess(user, course.id);
+  const [offer, open] = await Promise.all([launchOffer(), paymentsOpen()]);
+  const mrp = shownMrp(course.pricePaise, course.mrpPaise, offer.active);
   const isFreeCourse = course.pricePaise === 0;
-  const progress = user ? await prisma.progress.findMany({ where: { userId: user.id, chapterId: { in: course.chapters.map((c) => c.id) } } }) : [];
-  const done = new Set(progress.filter((p) => p.completed).map((p) => p.chapterId));
   const total = course.chapters.reduce((s, c) => s + c.durationSec, 0);
   const freeCount = course.chapters.filter((c) => c.isFree).length;
   const outcomes: string[] = JSON.parse(course.outcomes);
-  const off = discountPct(course.pricePaise, course.mrpPaise);
   const firstFree = course.chapters.find((c) => c.isFree);
-  const nextUp = course.chapters.find((c) => !done.has(c.id)) ?? course.chapters[0];
   const [index, related] = await Promise.all([
     prisma.course.findMany({ select: { id: true }, orderBy: { sortOrder: 'asc' } }).then((all) => all.findIndex((c) => c.id === course.id)),
     prisma.short.findMany({ where: { courseSlug: course.slug, published: true }, orderBy: { sortOrder: 'asc' } }),
   ]);
-  const canPlay = (isFree: boolean) => owned || isFree;
+  const box = {
+    id: course.id, slug: course.slug, title: course.title, pricePaise: course.pricePaise, mrpPaise: mrp,
+    off: discountPct(course.pricePaise, mrp), offerLabel: offer.label,
+    chapters: course.chapters.map((c) => ({ id: c.id, slug: c.slug, isFree: c.isFree })), firstFreeSlug: firstFree?.slug ?? null,
+  };
 
   return (
     <>
@@ -51,7 +59,6 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
         <div className="wrap course-hero-inner">
           <div>
             <div className="crumbs"><Link href="/courses">Courses</Link> / {course.category}</div>
-            {purchased && <p className="notice ok" style={{ marginBottom: 20 }}>🎉 Payment successful — you now have lifetime access to this course. A receipt has been emailed to you.</p>}
             <span className="pill accent" style={{ marginBottom: 16 }}>{course.icon} {course.category}</span>
             <h1 style={{ marginTop: 14 }}>{course.title}</h1>
             <p className="subtitle">{course.subtitle}</p>
@@ -60,46 +67,14 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
               <span>📚 <b>{course.chapters.length}</b> chapters</span>
               <span>⏱ <b>{minutes(total)}</b> of video</span>
               <span>🎯 <b>{course.level}</b></span>
-              <span>▶ <b>{isFreeCourse ? 'All' : freeCount}</b> free {isFreeCourse ? 'lessons' : 'previews'}</span>
+              <span>▶ <b>{isFreeCourse ? 'All' : freeCount}</b> free {isFreeCourse ? 'lessons' : freeCount === 1 ? 'preview' : 'previews'}</span>
               <span>👨‍🏫 {course.instructor}</span>
             </div>
           </div>
 
-          <aside className={`buy-card course-card acc-${course.accent}`} style={{ transform: 'none' }}>
-            <CourseThumb course={course} seed={index + 3} owned={owned && !isFreeCourse} />
-            <div className="buy-body">
-              {owned && !isFreeCourse ? (
-                <>
-                  <p className="green" style={{ fontWeight: 800 }}>✓ You own this course</p>
-                  <Link href={`/learn/${course.slug}/${nextUp.slug}`} className="btn btn-primary btn-lg btn-block">{done.size ? 'Continue learning →' : 'Start learning →'}</Link>
-                  <div className="bar"><i style={{ width: `${Math.round((done.size / course.chapters.length) * 100)}%` }} /></div>
-                  <p className="muted" style={{ fontSize: 13 }}>{done.size} of {course.chapters.length} chapters completed</p>
-                </>
-              ) : isFreeCourse ? (
-                <>
-                  <div className="price free-price">FREE</div>
-                  <Link href={`/learn/${course.slug}/${nextUp.slug}`} className="btn btn-primary btn-lg btn-block">{done.size ? 'Continue learning →' : '🚀 Start free course'}</Link>
-                  <div className="buy-includes">
-                    <span>All {course.chapters.length} chapters — no payment needed</span>
-                    <span>{user ? 'Progress saved to your account' : 'Sign up free to save your progress'}</span>
-                    <span>Watch on mobile, tablet &amp; desktop</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="price">{inr(course.pricePaise)}{off > 0 && <><s>{inr(course.mrpPaise)}</s><span className="off">{off}% OFF</span></>}</div>
-                  <BuyButton courseId={course.id} courseSlug={course.slug} price={course.pricePaise} loggedIn={!!user} />
-                  {firstFree && <Link href={`/learn/${course.slug}/${firstFree.slug}`} className="btn btn-ghost btn-block">▶ Watch free preview</Link>}
-                  <div className="buy-includes">
-                    <span>Lifetime access to all {course.chapters.length} chapters</span>
-                    <span>Future updates to this course included</span>
-                    <span>Watch on mobile, tablet &amp; desktop</span>
-                    <span>Progress tracking &amp; resume playback</span>
-                  </div>
-                  <p className="secure-note">🔒 Secure payment by Razorpay · UPI · Cards · Net banking</p>
-                </>
-              )}
-            </div>
+          <aside className={`buy-card course-card acc-${course.accent}`} style={{ transform: 'none' }} id="buy">
+            <CourseThumb course={course} seed={index + 3} />
+            <CourseBuyBox course={box} paymentsOpen={open} whatsapp={whatsappNumber} />
           </aside>
         </div>
       </section>
@@ -112,28 +87,20 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
               <div><h2>📚 Course curriculum</h2><small>{course.chapters.length} chapters · {minutes(total)} total · tap a chapter for details</small></div>
             </summary>
             <div className="acc-body">
-              {course.chapters.map((ch, i) => {
-                const open = canPlay(ch.isFree);
-                return (
-                  <details key={ch.id} className={`acc-item ${open ? 'open' : ''}`}>
-                    <summary>
-                      <span className="num">{done.has(ch.id) ? '✓' : i + 1}</span>
-                      <span className="info">{ch.title}<small>⏱ {minutes(ch.durationSec)}</small></span>
-                      {done.has(ch.id) ? <span className="state done">Done</span>
-                        : ch.isFree && !owned ? <span className="state free">▶ Free</span>
-                        : open ? <span className="state free">▶ Play</span>
-                        : <span className="state locked">🔒 Locked</span>}
-                      <span className="chev" aria-hidden>+</span>
-                    </summary>
-                    <div className="detail">
-                      <span>{ch.summary}</span>
-                      {open
-                        ? <Link href={`/learn/${course.slug}/${ch.slug}`} className="btn btn-primary btn-sm">▶ Play chapter</Link>
-                        : <Link href={`/learn/${course.slug}/${ch.slug}`} className="btn btn-ghost btn-sm">🔒 Unlock to watch</Link>}
-                    </div>
-                  </details>
-                );
-              })}
+              {course.chapters.map((ch, i) => (
+                <details key={ch.id} className="acc-item">
+                  <summary>
+                    <span className="num"><ChapterNum chapterId={ch.id} n={i + 1} /></span>
+                    <span className="info">{ch.title}<small>⏱ {minutes(ch.durationSec)}</small></span>
+                    <ChapterState courseId={course.id} chapterId={ch.id} isFree={ch.isFree} />
+                    <span className="chev" aria-hidden>+</span>
+                  </summary>
+                  <div className="detail">
+                    <span>{ch.summary}</span>
+                    <ChapterAction courseId={course.id} href={`/learn/${course.slug}/${ch.slug}`} isFree={ch.isFree} />
+                  </div>
+                </details>
+              ))}
             </div>
           </details>
 
@@ -165,6 +132,8 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
         </div>
         <div />
       </div>
+      <MobileBuyBar course={box} paymentsOpen={open} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: courseJsonLd(course, config.appUrl) }} />
     </>
   );
 }

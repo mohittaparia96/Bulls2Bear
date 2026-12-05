@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import AjaxForm from '@/components/AjaxForm';
 
-export const metadata: Metadata = { title: 'Mobile app', description: 'The bulls2bear mobile app is coming soon. Learn on the go with courses, shorts and progress sync.' };
+export const metadata: Metadata = { title: 'Mobile app', description: 'The bulls2bear mobile app is coming soon. Learn on the go with courses, shorts and progress sync.', robots: { index: false } };
 
 const features = [
   { ic: '⚡', t: 'Shorts feed', d: 'Swipe through 60-second lessons like reels.', accent: 'gold' },

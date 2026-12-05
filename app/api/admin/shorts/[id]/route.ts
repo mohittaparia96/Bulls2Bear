@@ -6,6 +6,7 @@ import { audit } from '@/lib/audit';
 import { destroyVideo } from '@/lib/cloudinary';
 import { sourceSchema, resolveSource } from '@/lib/videoInput';
 import { shortFields } from '@/lib/adminSchemas';
+import { refreshPublic } from '@/lib/refresh';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -29,6 +30,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (src && (src.videoId !== before.videoId || src.videoSource !== before.videoSource)) {
     if (before.videoSource === 'cloudinary') await destroyVideo(before.videoId);
     await audit(g.user, 'short.replace', d.title ?? before.title, { to: src.videoSource });
+    refreshPublic();
   }
   if (Object.keys(d).length) await audit(g.user, 'short.update', d.title ?? before.title, { fields: Object.keys(d) });
   return json({ ok: true });
@@ -44,5 +46,6 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   await prisma.short.delete({ where: { id } });
   if (s.videoSource === 'cloudinary') await destroyVideo(s.videoId);
   await audit(g.user, 'short.delete', s.title);
+  refreshPublic();
   return json({ ok: true });
 }

@@ -9,6 +9,8 @@ import { config } from './config';
 import { isStaff, can, staffHome, type Perm } from './roles';
 
 export const SESSION_COOKIE = 'b2b_session';
+/** Readable by the browser, holds no secret: tells cached pages to ask who is logged in. */
+export const HINT_COOKIE = 'b2b_in';
 const SESSION_DAYS = 30;
 
 export type CurrentUser = { id: string; name: string; email: string; role: string; sessionId: string; mustChangePassword: boolean };
@@ -40,9 +42,11 @@ export async function createSession(userId: string) {
     .setExpirationTime(expiresAt)
     .sign(config.authSecret());
 
-  (await cookies()).set(SESSION_COOKIE, token, {
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', expires: expiresAt,
   });
+  jar.set(HINT_COOKIE, '1', { httpOnly: false, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', expires: expiresAt });
 }
 
 export async function destroySession() {
@@ -55,6 +59,7 @@ export async function destroySession() {
     } catch { /* already invalid */ }
   }
   jar.delete(SESSION_COOKIE);
+  jar.delete(HINT_COOKIE);
 }
 
 /** Returns the logged-in user or null. Cached per request. */

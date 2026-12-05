@@ -1,5 +1,5 @@
 import Legal from '@/components/Legal';
-export const metadata = { title: 'Refund & cancellation policy' };
+export const metadata = { title: 'Refund & cancellation policy', description: 'Full refund within 7 days of purchase if you have watched under 25% of a course. How to request a refund from bulls2bear.', alternates: { canonical: '/refund-policy' } };
 
 export default function Refund() {
   return (

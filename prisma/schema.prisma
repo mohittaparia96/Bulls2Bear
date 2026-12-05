@@ -25,6 +25,7 @@ model User {
   orders       Order[]
   progress     Progress[]
   resetTokens  PasswordReset[]
+  signupSource       String?  // first campaign the user arrived from, e.g. instagram / youtube / google-ads
 }
 
 model Session {
@@ -261,4 +262,15 @@ model Notification {
   readAt    DateTime?
   createdAt DateTime  @default(now())
   @@index([userId, readAt])
+}
+
+// People who want to buy before online payments open. Admins see them on the overview page.
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String
+  courseId  String?
+  source    String?
+  createdAt DateTime @default(now())
+  @@unique([email, courseId])
+  @@index([createdAt])
 }

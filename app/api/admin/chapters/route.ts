@@ -6,6 +6,7 @@ import { json } from '@/lib/security';
 import { audit } from '@/lib/audit';
 import { can } from '@/lib/roles';
 import { sourceSchema, resolveSource, slugify } from '@/lib/videoInput';
+import { refreshPublic } from '@/lib/refresh';
 
 const schema = z.object({
   courseId: z.string().min(1),
@@ -36,5 +37,6 @@ export async function POST(req: NextRequest) {
     data: { courseId: course.id, slug, title: d.title, summary: d.summary, durationSec: d.durationSec, isFree, sortOrder: (last._max.sortOrder ?? -1) + 1, ...src },
   });
   await audit(g.user, 'chapter.create', `${course.title} › ${ch.title}`, { source: src.videoSource, isFree });
+  refreshPublic();
   return json({ ok: true, id: ch.id }, 201);
 }

@@ -4,8 +4,8 @@ import { prisma } from '@/lib/prisma';
 import AjaxForm from '@/components/AjaxForm';
 import { readMinutes } from '@/lib/newsletterFormat';
 
-export const metadata: Metadata = { title: 'Weekly newsletter', description: 'One short, practical stock-market lesson every week from bulls2bear. Read past issues or subscribe free.' };
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Weekly newsletter', description: 'One short, practical stock-market lesson every week from bulls2bear. Read past issues or subscribe free.', alternates: { canonical: '/newsletter' } };
+export const revalidate = 300;
 
 const day = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 

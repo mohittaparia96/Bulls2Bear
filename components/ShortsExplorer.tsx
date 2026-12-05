@@ -5,14 +5,18 @@ import ShortCard, { type ShortData } from './ShortCard';
 
 type Playback = { type: 'html5'; src: string; watermark: string } | { type: 'iframe' | 'vdocipher'; src?: string; otp?: string; playbackInfo?: string; watermark: string };
 
-export default function ShortsExplorer({ shorts, initialPlay, initialCat, courseTitles }: { shorts: ShortData[]; initialPlay?: string; initialCat?: string; courseTitles: Record<string, string> }) {
-  const [cat, setCat] = useState(() => (initialCat && shorts.some((s) => s.category === initialCat) ? initialCat : 'All'));
+export default function ShortsExplorer({ shorts, courseTitles }: { shorts: ShortData[]; courseTitles: Record<string, string> }) {
+  const [cat, setCat] = useState('All');
   const list = useMemo(() => (cat === 'All' ? shorts : shorts.filter((s) => s.category === cat)), [shorts, cat]);
   const cats = useMemo(() => ['All', ...Array.from(new Set(shorts.map((s) => s.category)))], [shorts]);
-  const [playing, setPlaying] = useState<number | null>(() => {
-    const i = initialPlay ? shorts.findIndex((s) => s.slug === initialPlay) : -1;
-    return i >= 0 ? i : null;
-  });
+  const [playing, setPlaying] = useState<number | null>(null);
+  // Links like /shorts?play=<slug> or ?cat=F%26O are read in the browser, so the page itself can be cached.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const play = sp.get('play'), c = sp.get('cat');
+    if (play) { const i = shorts.findIndex((s) => s.slug === play); if (i >= 0) setPlaying(i); }
+    else if (c && shorts.some((s) => s.category === c)) setCat(c);
+  }, [shorts]);
 
   // Indexes refer to the filtered list once the viewer opens from the grid; initialPlay uses the full list with cat=All.
   return (

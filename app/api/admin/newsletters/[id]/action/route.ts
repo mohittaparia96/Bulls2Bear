@@ -8,6 +8,7 @@ import { can } from '@/lib/roles';
 import { notifyAdmins } from '@/lib/notify';
 import { sendMail, mailConfigured } from '@/lib/mail';
 import { queueNewsletter, sendNewsletterBatch, newsletterEmail } from '@/lib/newsletter';
+import { refreshPublic } from '@/lib/refresh';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -49,6 +50,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       if (!approver && n.authorId !== g.user.id) return json({ error: 'Only the writer can send this for approval.' }, 403);
       await prisma.newsletter.update({ where: { id }, data: { status: 'PENDING', submittedAt: now, reviewNote: null } });
       await audit(g.user, 'newsletter.submit', n.title);
+      refreshPublic();
       await notifyAdmins('info', 'Newsletter waiting for approval', `${g.user.name} sent "${n.title}" for approval. Open Admin → Newsletters to review it.`).catch(() => null);
       return json({ ok: true, message: 'Sent to the admins for approval.' });
     }
@@ -59,6 +61,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       let queued = 0;
       if (a.email) queued = await queueNewsletter(id);
       await audit(g.user, 'newsletter.approve', n.title, { emailSubscribers: a.email, recipients: queued });
+      refreshPublic();
       await tellAuthor(n.authorId, 'info', 'Newsletter approved', `"${n.title}" was approved by ${g.user.name} and is now on the website${a.email ? `, emailing ${queued} subscribers` : ''}.`);
       const batch = a.email && queued ? await sendNewsletterBatch({ timeBudgetMs: 5000 }) : null;
       return json({ ok: true, queued, batch, message: `Published on the website${a.email ? `. ${queued} subscriber email${queued === 1 ? '' : 's'} queued.` : '.'}` });
@@ -67,6 +70,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       if (n.status !== 'PENDING') return json({ error: 'Only newsletters waiting for approval can be sent back.' }, 409);
       await prisma.newsletter.update({ where: { id }, data: { status: 'REJECTED', reviewedByEmail: g.user.email, reviewedAt: now, reviewNote: a.note } });
       await audit(g.user, 'newsletter.reject', n.title, { note: a.note });
+      refreshPublic();
       await tellAuthor(n.authorId, 'warning', 'Newsletter needs changes', `${g.user.name} sent back "${n.title}": ${a.note}`);
       return json({ ok: true, message: 'Sent back to the writer with your note.' });
     }
@@ -74,12 +78,14 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       if (n.status !== 'PUBLISHED') return json({ error: 'This newsletter is not on the site.' }, 409);
       await prisma.newsletter.update({ where: { id }, data: { status: 'UNPUBLISHED', ...(n.emailState === 'sending' && { emailState: 'paused' }) } });
       await audit(g.user, 'newsletter.unpublish', n.title);
+      refreshPublic();
       return json({ ok: true, message: 'Taken off the website. Emails not yet sent are paused.' });
     }
     case 'republish': {
       if (n.status !== 'UNPUBLISHED') return json({ error: 'This newsletter is not taken off the site.' }, 409);
       await prisma.newsletter.update({ where: { id }, data: { status: 'PUBLISHED', ...(n.emailState === 'paused' && { emailState: 'sending' }) } });
       await audit(g.user, 'newsletter.republish', n.title);
+      refreshPublic();
       return json({ ok: true, message: 'Back on the website.' });
     }
     case 'email': {
@@ -87,6 +93,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       if (n.emailState !== 'none') return json({ error: 'Emails for this newsletter were already started.' }, 409);
       const queued = await queueNewsletter(id);
       await audit(g.user, 'newsletter.email', n.title, { recipients: queued });
+      refreshPublic();
       const batch = queued ? await sendNewsletterBatch({ timeBudgetMs: 5000 }) : null;
       return json({ ok: true, queued, batch, message: `${queued} subscriber email${queued === 1 ? '' : 's'} queued.` });
     }
@@ -94,6 +101,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       const r = await prisma.newsletterDelivery.updateMany({ where: { newsletterId: id, status: 'failed' }, data: { status: 'queued', error: null, sentAt: null } });
       if (r.count) await prisma.newsletter.update({ where: { id }, data: { emailState: n.status === 'PUBLISHED' ? 'sending' : 'paused' } });
       await audit(g.user, 'newsletter.email', n.title, { retry: r.count });
+      refreshPublic();
       return json({ ok: true, message: `${r.count} failed email${r.count === 1 ? '' : 's'} queued again.` });
     }
     case 'test': {
@@ -103,6 +111,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       if (!to) return json({ error: 'Your login email is a placeholder, so a test cannot reach you. Ask the super admin to change it to your real email.' }, 400);
       await sendMail(to, `[TEST] ${n.title}`, newsletterEmail(n, null));
       await audit(g.user, 'newsletter.test', n.title, { to });
+      refreshPublic();
       return json({ ok: true, message: `Test sent to ${to}.` });
     }
   }

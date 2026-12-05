@@ -1,8 +1,6 @@
 import Link from 'next/link';
-import { isStaff, staffHome } from '@/lib/roles';
 import Image from 'next/image';
-import { getCurrentUser } from '@/lib/auth';
-import MobileMenu from './MobileMenu';
+import HeaderUser from './HeaderUser';
 import MegaNav from './MegaNav';
 import ThemeToggle from './ThemeToggle';
 import { headerFitScript } from '@/lib/headerFit';
@@ -28,8 +26,7 @@ export function SearchBox({ className = '' }: { className?: string }) {
   );
 }
 
-export default async function Header() {
-  const user = await getCurrentUser();
+export default function Header() {
   return (
     <>
     <header className="header">
@@ -39,19 +36,7 @@ export default async function Header() {
         <div className="header-cta">
           <SearchBox className="hide-m" />
           <ThemeToggle />
-          {user ? (
-            <>
-              {isStaff(user.role) && <Link href={staffHome(user.role)} className="btn btn-ghost btn-sm hide-m">Admin</Link>}
-              <Link href="/dashboard" className="btn btn-ghost btn-sm hide-m">My learning</Link>
-              <Link href="/dashboard" className="avatar" title={user.email}>{user.name.charAt(0).toUpperCase()}</Link>
-            </>
-          ) : (
-            <>
-              <Link href="/login" className="btn btn-ghost btn-sm hide-m">Log in</Link>
-              <Link href="/signup" className="btn btn-primary btn-sm hide-s">Sign up</Link>
-            </>
-          )}
-          <MobileMenu loggedIn={!!user} isAdmin={isStaff(user?.role)} adminHref={staffHome(user?.role)} />
+          <HeaderUser />
         </div>
       </div>
     </header>

@@ -821,3 +821,16 @@ body { transition: background-color .3s ease, color .3s ease; }
 .nl-card h3 { margin: 6px 0; font-size: 20px; }
 .nl-card p { margin: 0; color: var(--text-2); font-size: 15px; }
 @media (max-width: 640px) { .nl-card { grid-template-columns: 1fr; } .nl-card img { height: 160px; } }
+
+/* ---------- Cookie banner, mobile buy bar, waitlist ---------- */
+.cookie-bar { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 300; max-width: 760px; margin: 0 auto; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line-2); border-radius: 18px; padding: 16px 18px; box-shadow: 0 18px 50px -20px var(--shadow); }
+.cookie-bar p { margin: 0; font-size: 13.5px; color: var(--text-2); flex: 1 1 320px; }
+.mobile-buy-bar { display: none; }
+@media (max-width: 860px) {
+  .mobile-buy-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line-2); }
+  .mobile-buy-bar b { font-size: 18px; }
+  .mobile-buy-bar s { margin-left: 6px; color: var(--muted); font-size: 13px; }
+  .mobile-buy-bar > div:last-child, .mobile-buy-bar .btn { white-space: nowrap; }
+  .course-layout { padding-bottom: 80px; }
+}
+.waitlist { display: grid; gap: 10px; }

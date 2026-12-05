@@ -6,6 +6,7 @@ import { audit } from '@/lib/audit';
 import { can } from '@/lib/roles';
 import { newsletterFields } from '@/lib/adminSchemas';
 import { canEdit, uniqueSlug } from '@/lib/newsletter';
+import { refreshPublic } from '@/lib/refresh';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -27,6 +28,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const slug = d.title && !n.publishedAt && d.title !== n.title ? await uniqueSlug(d.title, n.id) : undefined;
   await prisma.newsletter.update({ where: { id }, data: { ...d, ...(d.coverUrl !== undefined && { coverUrl: d.coverUrl || null }), ...(slug && { slug }) } });
   await audit(g.user, 'newsletter.update', d.title ?? n.title, { status: n.status });
+  refreshPublic();
   return json({ ok: true });
 }
 
@@ -43,5 +45,6 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   }
   await prisma.newsletter.delete({ where: { id } });
   await audit(g.user, 'newsletter.delete', n.title, { status: n.status, emailsSent: n.emailSent });
+  refreshPublic();
   return json({ ok: true });
 }

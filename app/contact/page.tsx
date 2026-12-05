@@ -1,6 +1,6 @@
 import AjaxForm from '@/components/AjaxForm';
 import { contact } from '@/data/site';
-export const metadata = { title: 'Contact us' };
+export const metadata = { title: 'Contact us', description: 'Contact bulls2bear about courses, payments, access or webinars. Email info@bulls2bear.com; we reply within one business day.', alternates: { canonical: '/contact' } };
 
 export default function Contact() {
   return (
@@ -9,7 +9,7 @@ export default function Contact() {
         <div>
           <span className="kicker">Start a conversation</span>
           <h1 style={{ fontSize: 'clamp(36px,5vw,56px)', fontWeight: 800, margin: '16px 0 18px' }}>Let’s find your<br /><em className="grad-text">next step.</em></h1>
-          <p className="muted" style={{ fontSize: 17, maxWidth: 460 }}>Questions about a course, a payment, a webinar or our financial-services information? Our team replies within one business day.</p>
+          <p className="muted" style={{ fontSize: 17, maxWidth: 460 }}>Questions about a course, a payment or a webinar? Our team replies within one business day.</p>
           <div className="feature-list" style={{ marginTop: 32, maxWidth: 460 }}>
             <a className="feature" href="mailto:info@bulls2bear.com"><div className="ic">✉</div><div><h4>Email</h4><p>info@bulls2bear.com</p></div></a>
             <div className="feature"><div className="ic">◷</div><div><h4>Support hours</h4><p>{contact.hours}</p></div></div>
@@ -29,7 +29,7 @@ export default function Contact() {
               <label className="field">I’m interested in
                 <select name="interest" defaultValue="Academy courses">
                   <option>Academy courses</option><option>Payment / access issue</option><option>F&amp;O education</option>
-                  <option>Live classes and webinars</option><option>Financial services information</option><option>Partnerships</option><option>Other</option>
+                  <option>Live classes and webinars</option><option>Partnerships</option><option>Other</option>
                 </select>
               </label>
             </div>

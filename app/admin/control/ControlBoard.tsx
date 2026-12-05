@@ -10,6 +10,7 @@ type Props = {
   switches: Switch[];
   alertPercent: number;
   dailyLimit: number;
+  offerUntil: string;
   status: { razorpayKeys: boolean; cloudinary: boolean; usage: string | null };
   team: Member[];
   filter: { member: string; days: number };
@@ -36,7 +37,7 @@ function detailsText(raw: string | null) {
   } catch { return raw; }
 }
 
-export default function ControlBoard({ me, switches, alertPercent, dailyLimit, status, team, filter, logs }: Props) {
+export default function ControlBoard({ me, switches, alertPercent, dailyLimit, offerUntil, status, team, filter, logs }: Props) {
   const router = useRouter();
   const [sw, setSw] = useState(switches);
   const [busy, setBusy] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export default function ControlBoard({ me, switches, alertPercent, dailyLimit, s
   const [adding, setAdding] = useState(false);
   const [pct, setPct] = useState(String(alertPercent));
   const [limit, setLimit] = useState(String(dailyLimit));
+  const [offer, setOffer] = useState(offerUntil);
 
 
   async function toggle(s: Switch) {
@@ -106,6 +108,13 @@ export default function ControlBoard({ me, switches, alertPercent, dailyLimit, s
           <div className="admin-actions">
             <input className="input" type="number" min={10} max={10000} value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: 100 }} aria-label="Emails per day" />
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(() => api('/api/admin/settings', 'PATCH', { key: 'newsletter.dailyLimit', value: Number(limit) }), 'Daily email limit updated.')}>Save</button>
+          </div>
+        </div>
+        <div className="switch-row">
+          <div><b>Launch offer end date</b><p>While set and in the future, courses show the MRP struck through with "Launch price until …". Empty = only the real price is shown (recommended unless you run a genuine, dated offer).</p></div>
+          <div className="admin-actions">
+            <input className="input" type="date" value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Offer end date" />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(() => api('/api/admin/settings', 'PATCH', { key: 'pricing.offerUntil', text: offer }), offer ? 'Launch offer set.' : 'Launch offer removed.')}>Save</button>
           </div>
         </div>
       </div>

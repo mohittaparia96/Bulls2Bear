@@ -3,26 +3,25 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { segments } from '@/data/research';
 import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/lib/auth';
-import { listCourses, ownedCourseIds } from '@/lib/queries';
+import { listCourses } from '@/lib/queries';
 import CourseCard from '@/components/CourseCard';
 import AjaxForm from '@/components/AjaxForm';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ segment: string }> }): Promise<Metadata> {
   const { segment } = await params;
   const s = segments.find((x) => x.slug === segment);
-  return s ? { title: `${s.title} research`, description: s.intro } : {};
+  return s ? { title: `${s.title} explained`, description: s.intro, alternates: { canonical: `/research/${s.slug}` } } : {};
 }
 
 export default async function SegmentPage({ params }: { params: Promise<{ segment: string }> }) {
   const { segment } = await params;
   const s = segments.find((x) => x.slug === segment);
   if (!s) notFound();
-  const user = await getCurrentUser();
-  const [all, owned, shorts] = await Promise.all([
-    listCourses(), ownedCourseIds(user),
+  const [all, shorts] = await Promise.all([
+    listCourses(),
     s.shortCat ? prisma.short.findMany({ where: { published: true, category: s.shortCat }, orderBy: { sortOrder: 'asc' }, take: 4 }) : Promise.resolve([]),
   ]);
   const courses = s.courses.map((slug) => all.find((c) => c.slug === slug)).filter((c): c is NonNullable<typeof c> => !!c);
@@ -30,7 +29,7 @@ export default async function SegmentPage({ params }: { params: Promise<{ segmen
   return (
     <>
       <section className={`page-head wrap acc-${s.accent}`}>
-        <p className="crumbs"><Link href="/research">Research</Link> / {s.title}</p>
+        <p className="crumbs"><Link href="/research">Market explainers</Link> / {s.title}</p>
         <span className="kicker">{s.icon} {s.tagline}</span>
         <h1>{s.title} <span className="grad-text">explained.</span></h1>
         <p style={{ maxWidth: 760 }}>{s.intro}</p>
@@ -66,8 +65,8 @@ export default async function SegmentPage({ params }: { params: Promise<{ segmen
               </div>
             </div>
             <div className="form-card">
-              <h3>📬 Research notes: coming soon</h3>
-              <p className="muted" style={{ fontSize: 14.5, margin: '6px 0 16px' }}>Get our weekly {s.title.toLowerCase()} learning notes by email when they launch.</p>
+              <h3>📬 Learning notes by email</h3>
+              <p className="muted" style={{ fontSize: 14.5, margin: '6px 0 16px' }}>Get the weekly bulls2bear newsletter: one practical {s.title.toLowerCase()} concept at a time.</p>
               <AjaxForm endpoint="/api/newsletter" className="newsletter" compact>
                 <input className="input" name="email" type="email" required placeholder="you@email.com" aria-label="Email" />
                 <button className="btn btn-primary btn-sm">Notify me</button>
@@ -81,7 +80,7 @@ export default async function SegmentPage({ params }: { params: Promise<{ segmen
         <section className="section section-alt">
           <div className="wrap">
             <div className="section-head"><div><span className="kicker">🎓 Go deeper</span><h2>Learn {s.title.toLowerCase()} <em>properly.</em></h2></div></div>
-            <div className="course-grid">{courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} owned={owned.has(c.id)} />)}</div>
+            <div className="course-grid">{courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} />)}</div>
             {shorts.length > 0 && (
               <p style={{ marginTop: 26 }}><Link href={`/shorts?cat=${encodeURIComponent(s.shortCat!)}`} className="link">⚡ Watch {shorts.length}+ free {s.shortCat} shorts →</Link></p>
             )}

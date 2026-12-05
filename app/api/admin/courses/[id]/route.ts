@@ -5,6 +5,7 @@ import { json } from '@/lib/security';
 import { audit } from '@/lib/audit';
 import { destroyVideo } from '@/lib/cloudinary';
 import { courseFields } from '@/lib/adminSchemas';
+import { refreshPublic } from '@/lib/refresh';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -38,6 +39,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (d.published !== undefined && d.published !== before.published) changes.published = d.published;
   if (d.title !== undefined && d.title !== before.title) changes.title = { from: before.title, to: d.title };
   await audit(g.user, 'course.update', before.title, Object.keys(changes).length ? changes : { fields: Object.keys(data) });
+  refreshPublic();
   return json({ ok: true });
 }
 
@@ -57,5 +59,6 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   await prisma.course.delete({ where: { id } });
   for (const ch of course.chapters) if (ch.videoSource === 'cloudinary') await destroyVideo(ch.videoId);
   await audit(g.user, 'course.delete', course.title, { chapters: course.chapters.length });
+  refreshPublic();
   return json({ ok: true });
 }

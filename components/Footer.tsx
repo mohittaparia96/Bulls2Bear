@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Brand } from './Header';
 import AjaxForm from './AjaxForm';
+import { CookieSettingsLink } from './Analytics';
 import { socials, contact, phones } from '@/data/site';
 
 export default function Footer() {
@@ -11,9 +12,11 @@ export default function Footer() {
           <div>
             <Brand />
             <p className="about">Structured, practical stock-market education for Indian retail investors and traders — from your first trade to option Greeks.</p>
-            <div className="socials">
-              {socials.map((x) => <Link key={x.key} href={x.url || `/join#${x.key}`} aria-label={x.label} title={x.label}>{x.icon}</Link>)}
-            </div>
+            {socials.some((x) => x.url) && (
+              <div className="socials">
+                {socials.filter((x) => x.url).map((x) => <a key={x.key} href={x.url} target="_blank" rel="noopener noreferrer" aria-label={x.label} title={x.label}>{x.icon}</a>)}
+              </div>
+            )}
           </div>
           <div>
             <h4>Learn</h4>
@@ -23,7 +26,7 @@ export default function Footer() {
               <Link href="/courses?cat=F%26O">Futures &amp; Options</Link>
               <Link href="/shorts">⚡ Shorts (under 1 min)</Link>
               <Link href="/academy">Academy learning paths</Link>
-              <Link href="/research">Research</Link>
+              <Link href="/research">Market explainers</Link>
               <Link href="/newsletter">Weekly newsletter</Link>
               <Link href="/#live">Webinars</Link>
               <Link href="/dashboard">My learning</Link>
@@ -40,6 +43,7 @@ export default function Footer() {
               <Link href="/privacy">Privacy policy</Link>
               <Link href="/refund-policy">Refund policy</Link>
               <Link href="/disclaimer">Disclaimer</Link>
+              <CookieSettingsLink />
             </div>
           </div>
           <div>

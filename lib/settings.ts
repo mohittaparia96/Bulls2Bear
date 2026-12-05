@@ -13,7 +13,7 @@ export const SWITCHES = [
   { key: 'forms.enquiries', label: 'Enquiry / contact form', desc: 'Off = the contact form is closed.', def: true, group: 'Forms' },
   { key: 'forms.newsletter', label: 'Newsletter sign-up', desc: 'Off = the newsletter box is closed.', def: true, group: 'Forms' },
   { key: 'forms.webinars', label: 'Webinar registration', desc: 'Off = webinar registration is closed.', def: true, group: 'Forms' },
-  { key: 'site.maintenance', label: 'Maintenance mode', desc: 'On = visitors see a "back soon" page. Team members can still log in and use everything.', def: false, group: 'Site' },
+  { key: 'site.maintenance', label: 'Maintenance mode', desc: 'On = visitors see a "back soon" page (within a minute). Team members can still log in and use everything.', def: false, group: 'Site' },
 ] as const;
 export type SwitchKey = (typeof SWITCHES)[number]['key'];
 

@@ -11,7 +11,7 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "setup": "prisma db push && tsx prisma/seed.ts",
-    "deploy-build": "prisma generate && prisma db push --skip-generate && tsx prisma/seed.ts && next build"
+    "deploy-build": "prisma generate && prisma db push --skip-generate && node scripts/copy-db.mjs && tsx prisma/seed.ts && next build"
   },
   "dependencies": {
     "@prisma/client": "^6.8.2",
@@ -19,6 +19,7 @@
     "jose": "^6.0.11",
     "next": "^15.3.2",
     "nodemailer": "^7.0.3",
+    "pg": "^8.23.1",
     "razorpay": "^2.9.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
