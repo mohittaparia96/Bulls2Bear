@@ -8,6 +8,8 @@ export const SWITCHES = [
   { key: 'video.playback', label: 'Video playback', desc: 'Off = students cannot play any video (team members still can). Emergency stop.', def: true, group: 'Students' },
   { key: 'uploads.content', label: 'Content manager uploads', desc: 'Off = the content manager cannot add or change videos. Admins are not affected.', def: true, group: 'Content' },
   { key: 'uploads.cloudinary', label: 'Cloudinary uploads', desc: 'Off = nobody can upload files to Cloudinary (YouTube links still work). Use this if storage is nearly full.', def: true, group: 'Content' },
+  { key: 'newsletter.content', label: 'Content manager newsletters', desc: 'Off = the content manager cannot write or edit newsletters. Admins are not affected.', def: true, group: 'Content' },
+  { key: 'newsletter.email', label: 'Newsletter emails', desc: 'Off = approved newsletters still go on the site, but emails to subscribers pause. Switch on again to continue where it stopped.', def: true, group: 'Content' },
   { key: 'forms.enquiries', label: 'Enquiry / contact form', desc: 'Off = the contact form is closed.', def: true, group: 'Forms' },
   { key: 'forms.newsletter', label: 'Newsletter sign-up', desc: 'Off = the newsletter box is closed.', def: true, group: 'Forms' },
   { key: 'forms.webinars', label: 'Webinar registration', desc: 'Off = webinar registration is closed.', def: true, group: 'Forms' },
@@ -18,6 +20,7 @@ export type SwitchKey = (typeof SWITCHES)[number]['key'];
 /** Numeric settings. */
 export const NUMBERS = {
   'storage.alertPercent': { label: 'Storage alert at % used', def: 90, min: 50, max: 99 },
+  'newsletter.dailyLimit': { label: 'Newsletter emails per day', def: 450, min: 10, max: 10000 },
 } as const;
 export type NumberKey = keyof typeof NUMBERS;
 

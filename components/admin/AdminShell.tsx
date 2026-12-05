@@ -6,12 +6,16 @@ import Notifications from './Notifications';
 
 /** Header for every admin page: role badge, tabs this role may open, and unread notices. */
 export default async function AdminShell({ user, active, title, intro, children }: {
-  user: CurrentUser; active: 'overview' | 'videos' | 'control'; title: string; intro?: React.ReactNode; children: React.ReactNode;
+  user: CurrentUser; active: 'overview' | 'videos' | 'newsletters' | 'control'; title: string; intro?: React.ReactNode; children: React.ReactNode;
 }) {
-  const notes = await prisma.notification.findMany({ where: { userId: user.id, readAt: null }, orderBy: { createdAt: 'desc' }, take: 10 });
+  const [notes, waiting] = await Promise.all([
+    prisma.notification.findMany({ where: { userId: user.id, readAt: null }, orderBy: { createdAt: 'desc' }, take: 10 }),
+    can(user.role, 'newsletter.approve') ? prisma.newsletter.count({ where: { status: 'PENDING' } }) : Promise.resolve(0),
+  ]);
   const tabs = [
     { key: 'overview', href: '/admin', label: '📊 Overview', show: can(user.role, 'overview.view') },
     { key: 'videos', href: '/admin/videos', label: '🎬 Video manager', show: can(user.role, 'videos.view') },
+    { key: 'newsletters', href: '/admin/newsletters', label: `📰 Newsletters${waiting ? ` (${waiting} to approve)` : ''}`, show: can(user.role, 'newsletter.write') },
     { key: 'control', href: '/admin/control', label: '🎛️ Control board', show: can(user.role, 'control.board') },
   ].filter((t) => t.show);
   return (

@@ -18,6 +18,8 @@ export type Perm =
   | 'videos.pricing'   // mark a video free or paid
   | 'courses.manage'   // create, edit, publish/unpublish, delete courses and change prices
   | 'students.grant'   // give a student access to a course
+  | 'newsletter.write'   // write and edit newsletter drafts, submit them for approval
+  | 'newsletter.approve' // approve or send back newsletters, publish, send emails, unpublish, delete
   | 'control.board';   // switches, team accounts, activity logs
 
 const MATRIX: Record<Perm, Role[]> = {
@@ -28,6 +30,8 @@ const MATRIX: Record<Perm, Role[]> = {
   'videos.pricing': ['SUPER_ADMIN', 'ADMIN'],
   'courses.manage': ['SUPER_ADMIN', 'ADMIN'],
   'students.grant': ['SUPER_ADMIN', 'ADMIN'],
+  'newsletter.write': ['SUPER_ADMIN', 'ADMIN', 'CONTENT'],
+  'newsletter.approve': ['SUPER_ADMIN', 'ADMIN'],
   'control.board': ['SUPER_ADMIN'],
 };
 

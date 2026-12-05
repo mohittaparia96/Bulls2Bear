@@ -24,5 +24,8 @@ export async function staffApi(req: NextRequest, perm: Perm): Promise<Ok | Fail>
   if (user.role === 'CONTENT' && perm === 'videos.upload' && !(await flag('uploads.content'))) {
     return { res: json({ error: 'Uploads for content managers are switched off right now.' }, 403) };
   }
+  if (user.role === 'CONTENT' && perm === 'newsletter.write' && !(await flag('newsletter.content'))) {
+    return { res: json({ error: 'Newsletter writing for content managers is switched off right now.' }, 403) };
+  }
   return { user };
 }

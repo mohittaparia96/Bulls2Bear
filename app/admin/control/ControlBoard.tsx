@@ -9,6 +9,7 @@ type Props = {
   me: string;
   switches: Switch[];
   alertPercent: number;
+  dailyLimit: number;
   status: { razorpayKeys: boolean; cloudinary: boolean; usage: string | null };
   team: Member[];
   filter: { member: string; days: number };
@@ -35,7 +36,7 @@ function detailsText(raw: string | null) {
   } catch { return raw; }
 }
 
-export default function ControlBoard({ me, switches, alertPercent, status, team, filter, logs }: Props) {
+export default function ControlBoard({ me, switches, alertPercent, dailyLimit, status, team, filter, logs }: Props) {
   const router = useRouter();
   const [sw, setSw] = useState(switches);
   const [busy, setBusy] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export default function ControlBoard({ me, switches, alertPercent, status, team,
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [pct, setPct] = useState(String(alertPercent));
+  const [limit, setLimit] = useState(String(dailyLimit));
 
 
   async function toggle(s: Switch) {
@@ -97,6 +99,13 @@ export default function ControlBoard({ me, switches, alertPercent, status, team,
           <div className="admin-actions">
             <input className="input" type="number" min={50} max={99} value={pct} onChange={(e) => setPct(e.target.value)} style={{ width: 90 }} aria-label="Alert percent" />
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(() => api('/api/admin/settings', 'PATCH', { key: 'storage.alertPercent', value: Number(pct) }), 'Storage alert updated.')}>Save</button>
+          </div>
+        </div>
+        <div className="switch-row">
+          <div><b>Newsletter emails per day</b><p>Most emails the site sends to subscribers in 24 hours. GoDaddy Professional Email allows 500 a day through the site, so keep this below 500 to leave room for receipts and alerts. Anything above the limit goes out the next day.</p></div>
+          <div className="admin-actions">
+            <input className="input" type="number" min={10} max={10000} value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: 100 }} aria-label="Emails per day" />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(() => api('/api/admin/settings', 'PATCH', { key: 'newsletter.dailyLimit', value: Number(limit) }), 'Daily email limit updated.')}>Save</button>
           </div>
         </div>
       </div>

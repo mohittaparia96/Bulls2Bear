@@ -171,9 +171,52 @@ model WebinarRegistration {
 }
 
 model NewsletterSubscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id             String    @id @default(cuid())
+  email          String    @unique
+  token          String?   @unique // personal unsubscribe key, created on first send
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
+
+// Weekly newsletter. Team members write it; an admin approves it before it goes on the site and out by email.
+model Newsletter {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  summary         String    @default("")
+  body            String    // simple formatting: ## headings, **bold**, - lists, [links](https://...), ![images](https://res.cloudinary.com/...)
+  coverUrl        String?
+  status          String    @default("DRAFT") // DRAFT | PENDING | REJECTED | PUBLISHED | UNPUBLISHED
+  authorId        String?
+  authorName      String
+  authorEmail     String
+  submittedAt     DateTime?
+  reviewedByEmail String?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  publishedAt     DateTime?
+  emailState      String    @default("none") // none | sending | paused | done
+  emailTotal      Int       @default(0)
+  emailSent       Int       @default(0)
+  emailFailed     Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deliveries      NewsletterDelivery[]
+  @@index([status, publishedAt])
+}
+
+model NewsletterDelivery {
+  id           String     @id @default(cuid())
+  newsletterId String
+  newsletter   Newsletter @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  email        String
+  status       String     @default("queued") // queued | sent | failed | skipped
+  error        String?
+  sentAt       DateTime?
+  createdAt    DateTime   @default(now())
+  @@unique([newsletterId, email])
+  @@index([newsletterId, status])
+  @@index([status, sentAt])
 }
 
 // Shared rate-limit counters (works across serverless instances; no Redis needed).

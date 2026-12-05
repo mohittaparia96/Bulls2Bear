@@ -26,3 +26,12 @@ export const shortFields = z.object({
   courseSlug: z.string().trim().max(80).nullable().optional(),
   published: z.boolean().default(true),
 });
+
+const httpsUrl = z.string().trim().max(500).refine((v) => v === '' || /^https:\/\/[^\s"'<>]+$/.test(v), 'Image address must start with https://');
+
+export const newsletterFields = z.object({
+  title: z.string().trim().min(3, 'Give the newsletter a title (3+ characters).').max(150),
+  summary: z.string().trim().max(300).default(''),
+  body: z.string().trim().min(20, 'The newsletter needs some content (20+ characters).').max(50_000),
+  coverUrl: httpsUrl.default(''),
+});

@@ -30,5 +30,8 @@ export const ACTION_LABEL: Record<string, string> = {
   'short.create': 'Added short', 'short.update': 'Edited short', 'short.replace': 'Re-uploaded short', 'short.delete': 'Deleted short',
   'student.grant': 'Granted course access', 'setting.toggle': 'Flipped a switch', 'setting.number': 'Changed a setting',
   'team.update': 'Edited team member', 'team.reset': 'Reset a password', 'team.disable': 'Disabled account', 'team.enable': 'Enabled account',
+  'newsletter.create': 'Started a newsletter', 'newsletter.update': 'Edited newsletter', 'newsletter.submit': 'Sent newsletter for approval',
+  'newsletter.approve': 'Approved and published newsletter', 'newsletter.reject': 'Sent newsletter back for changes', 'newsletter.unpublish': 'Took newsletter off the site',
+  'newsletter.republish': 'Put newsletter back on the site', 'newsletter.delete': 'Deleted newsletter', 'newsletter.email': 'Started newsletter emails', 'newsletter.test': 'Sent a test newsletter email',
   'upload.sign': 'Started an upload', 'videos.migrate': 'Moved original videos to Cloudinary', 'logs.export': 'Downloaded activity log',
 };

@@ -5,7 +5,19 @@ import nodemailer from 'nodemailer';
 export const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-const configured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_PASS);
+export const mailConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_PASS);
+const configured = mailConfigured;
+export const mailFrom = () => process.env.MAIL_FROM || 'bulls2bear <info@bulls2bear.com>';
+
+/** One SMTP connection reused for a batch of emails (newsletters). Close it when done. */
+export function smtpTransport() {
+  const port = Number(process.env.SMTP_PORT || 587);
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST, port, secure: port === 465, pool: true, maxConnections: 1,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
+  });
+}
 
 /** Sends an email via SMTP (e.g. info@bulls2bear.com on GoDaddy / Microsoft 365). In dev, logs to console. */
 export async function sendMail(to: string, subject: string, html: string) {
@@ -19,7 +31,7 @@ export async function sendMail(to: string, subject: string, html: string) {
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
   try {
-    await transport.sendMail({ from: process.env.MAIL_FROM || 'bulls2bear <info@bulls2bear.com>', to, subject, html });
+    await transport.sendMail({ from: mailFrom(), to, subject, html });
   } catch (e) {
     console.error('[mail] failed', e);
   }

@@ -9,7 +9,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { flag } from '@/lib/settings';
 import { isStaff } from '@/lib/roles';
 
-const OPEN_DURING_MAINTENANCE = ['/login', '/admin', '/account', '/forgot-password', '/reset-password'];
+const OPEN_DURING_MAINTENANCE = ['/login', '/admin', '/account', '/forgot-password', '/reset-password', '/newsletter/unsubscribe'];
 
 async function maintenanceBlocks() {
   if (!(await flag('site.maintenance'))) return false;

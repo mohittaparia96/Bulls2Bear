@@ -50,6 +50,7 @@ export const menu: MenuSection[] = [
       { title: 'Quick learning', items: [
         { label: 'Shorts (under 1 min)', href: '/shorts', icon: '⚡', desc: 'Free 60-second lessons', badge: 'NEW' },
         { label: 'Live webinars', href: '/#live', icon: '🎙️', desc: 'Learn live with Q&A' },
+        { label: 'Weekly newsletter', href: '/newsletter', icon: '📰', desc: 'One practical market lesson a week' },
       ] },
     ],
   },

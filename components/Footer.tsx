@@ -24,6 +24,7 @@ export default function Footer() {
               <Link href="/shorts">⚡ Shorts (under 1 min)</Link>
               <Link href="/academy">Academy learning paths</Link>
               <Link href="/research">Research</Link>
+              <Link href="/newsletter">Weekly newsletter</Link>
               <Link href="/#live">Webinars</Link>
               <Link href="/dashboard">My learning</Link>
             </div>
