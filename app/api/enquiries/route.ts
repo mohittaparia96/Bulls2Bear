@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   if (!p.success) return json({ error: 'Please check the form fields and try again.' }, 400);
   const d = p.data;
   await prisma.enquiry.create({ data: { name: d.name, email: d.email.toLowerCase(), phone: d.phone || null, interest: d.interest, message: d.message || null, consent: true } });
-  sendMail(config.contactEmail, `New enquiry: ${d.interest.replace(/[\r\n]/g, ' ')}`, emailLayout('New website enquiry',
+  await sendMail(config.contactEmail, `New enquiry: ${d.interest.replace(/[\r\n]/g, ' ')}`, emailLayout('New website enquiry',
     `<p><b>${esc(d.name)}</b> (${esc(d.email)}${d.phone ? `, ${esc(d.phone)}` : ''})</p><p>Interest: ${esc(d.interest)}</p><p>${esc(d.message || '')}</p>`));
   return json({ message: 'Thank you! Our team will get back to you within 24 hours.' }, 201);
 }
