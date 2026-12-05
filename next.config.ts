@@ -10,8 +10,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https://*.razorpay.com https://*.vdocipher.com https://*.b-cdn.net https://*.mediadelivery.net",
-  "frame-src 'self' https://*.razorpay.com https://player.vdocipher.com https://iframe.mediadelivery.net",
+  "connect-src 'self' https://*.razorpay.com https://*.vdocipher.com https://*.b-cdn.net https://*.mediadelivery.net https://api.cloudinary.com https://res.cloudinary.com",
+  "frame-src 'self' https://*.razorpay.com https://player.vdocipher.com https://iframe.mediadelivery.net https://www.youtube-nocookie.com https://www.youtube.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -33,7 +33,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['razorpay'],
   // Bundle the demo lesson videos with the stream API route so they exist on Vercel.
-  outputFileTracingIncludes: { '/api/video/stream/[chapterId]': ['./storage/videos/**/*'] },
+  outputFileTracingIncludes: {
+    '/api/video/stream/[chapterId]': ['./storage/videos/**/*'],
+    '/api/admin/migrate-videos': ['./storage/videos/**/*'],
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },

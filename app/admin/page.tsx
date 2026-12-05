@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
+import { flag } from '@/lib/settings';
+import AdminShell from '@/components/admin/AdminShell';
 import { inr } from '@/lib/format';
 import { paymentsLive, config } from '@/lib/config';
 import GrantAccess from './GrantAccess';
@@ -8,7 +10,8 @@ export const metadata = { title: 'Admin', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function Admin() {
-  await requireAdmin();
+  const user = await requireStaff('overview.view', '/admin');
+  const payOn = await flag('payments.razorpay');
   const [students, paid, revenue, enquiries, webinars, subs, orders, courses, recentUsers] = await Promise.all([
     prisma.user.count({ where: { role: 'STUDENT' } }),
     prisma.order.count({ where: { status: 'PAID' } }),
@@ -18,19 +21,14 @@ export default async function Admin() {
     prisma.newsletterSubscriber.count(),
     prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: 20, include: { user: true, course: true } }),
     prisma.course.findMany({ orderBy: { sortOrder: 'asc' }, include: { _count: { select: { enrollments: true, chapters: true } } } }),
-    prisma.user.findMany({ orderBy: { createdAt: 'desc' }, take: 10, include: { _count: { select: { enrollments: true } } } }),
+    prisma.user.findMany({ where: { role: 'STUDENT' }, orderBy: { createdAt: 'desc' }, take: 10, include: { _count: { select: { enrollments: true } } } }),
   ]);
 
   return (
-    <div className="wrap" style={{ paddingBottom: 100 }}>
-      <div className="page-head">
-        <span className="kicker">Admin console</span>
-        <h1 style={{ marginTop: 10 }}>Business overview</h1>
-        <p>
-          Payments: <b className={paymentsLive() ? 'green' : ''} style={{ color: paymentsLive() ? undefined : 'var(--gold)' }}>{paymentsLive() ? 'Razorpay LIVE' : 'Demo mode'}</b> ·
-          Video: <b>{config.videoProvider}</b> · Subscribers: <b>{subs}</b>
-        </p>
-      </div>
+    <AdminShell user={user} active="overview" title="Business overview" intro={<>
+      Payments: <b style={{ color: payOn && paymentsLive() ? 'var(--green)' : 'var(--gold)' }}>{!payOn ? 'Switched off' : paymentsLive() ? 'Razorpay LIVE' : 'Razorpay keys not set'}</b> ·
+      Video: <b>{config.videoProvider}</b> · Subscribers: <b>{subs}</b>
+    </>}>
 
       <div className="admin-grid">
         <div className="stat" style={{ borderRadius: 16, border: '1px solid var(--line)' }}><b className="green">{inr(revenue._sum.amountPaise ?? 0)}</b><span>Total revenue</span></div>
@@ -79,6 +77,6 @@ export default async function Admin() {
           {webinars.map((w) => <tr key={w.id}><td>{w.createdAt.toLocaleDateString('en-IN')}</td><td>{w.name}</td><td>{w.email}</td><td>{w.phone ?? '—'}</td><td>{w.topic}</td></tr>)}
         </tbody>
       </table></div>
-    </div>
+    </AdminShell>
   );
 }

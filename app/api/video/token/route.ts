@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { getCurrentUser, hasCourseAccess } from '@/lib/auth';
 import { badOrigin, json, rateLimited } from '@/lib/security';
 import { issuePlayback } from '@/lib/video';
+import { flag } from '@/lib/settings';
+import { isStaff } from '@/lib/roles';
 
 const schema = z.union([z.object({ chapterId: z.string() }), z.object({ shortId: z.string() })]);
 
@@ -14,12 +16,13 @@ export async function POST(req: NextRequest) {
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return json({ error: 'Invalid video.' }, 400);
   const user = await getCurrentUser();
+  if (!isStaff(user?.role) && !(await flag('video.playback'))) return json({ error: 'Videos are paused for a short while. Please check back soon.' }, 503);
 
-  let target: { id: string; videoId: string; isFree: boolean };
+  let target: { id: string; videoId: string; videoSource: string; isFree: boolean };
   if ('shortId' in p.data) {
     const short = await prisma.short.findFirst({ where: { id: p.data.shortId, published: true } });
     if (!short) return json({ error: 'Video not found.' }, 404);
-    target = { id: short.id, videoId: short.videoId, isFree: true }; // shorts are free for everyone
+    target = { id: short.id, videoId: short.videoId, videoSource: short.videoSource, isFree: true }; // shorts are free for everyone
   } else {
     const chapter = await prisma.chapter.findUnique({ where: { id: p.data.chapterId } });
     if (!chapter) return json({ error: 'Chapter not found.' }, 404);

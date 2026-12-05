@@ -8,3 +8,11 @@ next-env.d.ts
 
 # Marketing video renders and sources (large files, not part of the site)
 media/
+*.tsbuildinfo
+
+# Local helper files (never commit: may contain secrets)
+*.patch
+push-*.bat
+netlify-settings*.txt
+*team logins*.txt
+Claude outputs/

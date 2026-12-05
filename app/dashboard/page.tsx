@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { requireUser } from '@/lib/auth';
 import { CourseThumb } from '@/components/CourseCard';
 import { inr } from '@/lib/format';
+import { isStaff } from '@/lib/roles';
 
 export const metadata = { title: 'My learning' };
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function Dashboard() {
   const user = await requireUser('/dashboard');
   const [enrollments, orders, sessions, allCourses] = await Promise.all([
-    user.role === 'ADMIN'
+    isStaff(user.role)
       ? prisma.course.findMany({ orderBy: { sortOrder: 'asc' }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } }).then((cs) => cs.map((course) => ({ course })))
       : prisma.enrollment.findMany({ where: { userId: user.id }, include: { course: { include: { chapters: { orderBy: { sortOrder: 'asc' } } } } }, orderBy: { createdAt: 'desc' } }),
     prisma.order.findMany({ where: { userId: user.id, status: 'PAID' }, include: { course: true }, orderBy: { createdAt: 'desc' } }),

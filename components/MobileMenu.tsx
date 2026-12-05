@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { menu } from '@/data/nav';
 
-export default function MobileMenu({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin?: boolean }) {
+export default function MobileMenu({ loggedIn, isAdmin, adminHref = '/admin' }: { loggedIn: boolean; isAdmin?: boolean; adminHref?: string }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const path = usePathname();
@@ -34,7 +34,7 @@ export default function MobileMenu({ loggedIn, isAdmin }: { loggedIn: boolean; i
       <div className="m-actions">
         {loggedIn ? (
           <>
-            {isAdmin && <Link href="/admin" className="btn btn-ghost" onClick={close}>Admin</Link>}
+            {isAdmin && <Link href={adminHref} className="btn btn-ghost" onClick={close}>Admin</Link>}
             <Link href="/dashboard" className="btn btn-primary" onClick={close}>My learning →</Link>
           </>
         ) : (

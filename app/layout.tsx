@@ -4,6 +4,19 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Reveal from '@/components/Reveal';
 import { themeBootScript } from '@/lib/theme';
+import { headers } from 'next/headers';
+import { getCurrentUser } from '@/lib/auth';
+import { flag } from '@/lib/settings';
+import { isStaff } from '@/lib/roles';
+
+const OPEN_DURING_MAINTENANCE = ['/login', '/admin', '/account', '/forgot-password', '/reset-password'];
+
+async function maintenanceBlocks() {
+  if (!(await flag('site.maintenance'))) return false;
+  const path = (await headers()).get('x-path') ?? '/';
+  if (OPEN_DURING_MAINTENANCE.some((p) => path === p || path.startsWith(p + '/'))) return false;
+  return !isStaff((await getCurrentUser())?.role);
+}
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -19,7 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#07080b' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const paused = await maintenanceBlocks();
   return (
     <html lang="en-IN" className={`${inter.variable} ${poppins.variable}`} data-theme="dark" data-nav="full" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeBootScript }} /></head>
@@ -27,7 +41,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="aurora" aria-hidden><span /><span /><span /></div>
         <Header />
         <div id="mobile-nav-slot" />
-        <main>{children}</main>
+        <main>{paused ? (
+          <div className="wrap" style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', textAlign: 'center', padding: '80px 0' }}>
+            <div>
+              <span className="kicker">🛠️ Back soon</span>
+              <h1 style={{ marginTop: 14 }}>We&apos;re making bulls2bear better.</h1>
+              <p className="muted" style={{ marginTop: 12 }}>The site is under scheduled maintenance. Please check back shortly, or write to info@bulls2bear.com.</p>
+            </div>
+          </div>
+        ) : children}</main>
         <Footer />
         <Reveal />
       </body>

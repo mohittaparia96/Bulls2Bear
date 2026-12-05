@@ -7,13 +7,17 @@ import { shorts } from '../data/shorts';
 const prisma = new PrismaClient();
 
 async function main() {
-  for (const [i, c] of catalog.entries()) {
+  // Starter catalogue: only written into an EMPTY database. After that, courses, videos and prices are
+  // managed from the admin video manager, and deploys must never overwrite or re-create them.
+  const seedCatalog = (await prisma.course.count()) === 0;
+  const seedShorts = (await prisma.short.count()) === 0;
+  for (const [i, c] of (seedCatalog ? catalog : []).entries()) {
     const data = {
       title: c.title, subtitle: c.subtitle, category: c.category, level: c.level, description: c.description,
       outcomes: JSON.stringify(c.outcomes), pricePaise: c.price * 100, mrpPaise: c.mrp * 100,
       accent: c.accent, icon: c.icon, sortOrder: i,
     };
-    const course = await prisma.course.upsert({ where: { slug: c.slug }, update: data, create: { slug: c.slug, ...data } });
+    const course = await prisma.course.upsert({ where: { slug: c.slug }, update: {}, create: { slug: c.slug, ...data } });
     for (const [j, ch] of c.chapters.entries()) {
       const chData = {
         title: ch.title, summary: ch.summary, durationSec: ch.min * 60, sortOrder: j, isFree: !!ch.free,
@@ -21,18 +25,18 @@ async function main() {
       };
       await prisma.chapter.upsert({
         where: { courseId_slug: { courseId: course.id, slug: ch.slug } },
-        update: chData,
+        update: {},
         create: { courseId: course.id, slug: ch.slug, ...chData },
       });
     }
   }
 
-  for (const [i, s] of shorts.entries()) {
+  for (const [i, s] of (seedShorts ? shorts : []).entries()) {
     const data = {
       title: s.title, category: s.category, durationSec: s.sec, emoji: s.emoji, accent: s.accent,
       courseSlug: s.course ?? null, videoId: `short--${s.slug}.mp4`, sortOrder: i,
     };
-    await prisma.short.upsert({ where: { slug: s.slug }, update: data, create: { slug: s.slug, ...data } });
+    await prisma.short.upsert({ where: { slug: s.slug }, update: {}, create: { slug: s.slug, ...data } });
   }
 
   // Admin account. On a deployed site the well-known default password is never allowed:
@@ -58,6 +62,26 @@ async function main() {
   }
   if (deployed && !envPassword) console.warn('⚠ ADMIN_PASSWORD is not set: the admin account has a random password. Set ADMIN_PASSWORD and redeploy to log in as admin.');
 
+  // Team accounts (super admin, admins, content manager). TEAM_ACCOUNTS is a JSON array set in the hosting
+  // environment: [{"email","name","role","hash"}] where hash is a bcrypt hash, never a plain password.
+  // Accounts are only CREATED here; once they exist, emails, roles and passwords are managed from the control board.
+  // TEAM_ACCOUNTS_B64 (base64 of the same JSON) avoids '$' in bcrypt hashes being mangled by .env importers.
+  const teamRaw = process.env.TEAM_ACCOUNTS_B64 ? Buffer.from(process.env.TEAM_ACCOUNTS_B64, 'base64').toString('utf8') : process.env.TEAM_ACCOUNTS;
+  if (teamRaw) {
+    let team: { email: string; name: string; role: string; hash: string }[] = [];
+    try { team = JSON.parse(teamRaw); } catch { console.warn('⚠ TEAM_ACCOUNTS is not valid JSON; skipped.'); }
+    const roles = ['SUPER_ADMIN', 'ADMIN', 'CONTENT'];
+    for (const m of team) {
+      if (!m?.email || !roles.includes(m.role) || !/^\$2[aby]\$\d\d\$/.test(m.hash ?? '')) { console.warn(`⚠ TEAM_ACCOUNTS entry skipped: ${m?.email}`); continue; }
+      const email = m.email.trim().toLowerCase();
+      const exists = await prisma.user.findUnique({ where: { email } });
+      if (!exists) {
+        await prisma.user.create({ data: { email, name: m.name || email, role: m.role, passwordHash: m.hash, mustChangePassword: true } });
+        console.log(`Created team account ${email} (${m.role})`);
+      }
+    }
+  }
+
   // Demo student who already owns one course, so founders can see the "purchased" experience instantly.
   // Its password is public (README, login page), so it only exists on local/dev databases.
   const DEMO_EMAIL = 'demo@bulls2bear.com';
@@ -78,7 +102,7 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${catalog.length} courses, ${shorts.length} shorts. Admin: ${adminEmail} | Demo student: ${deployed ? 'none (deployed)' : DEMO_EMAIL}`);
+  console.log(`Catalogue ${seedCatalog ? 'seeded' : 'kept as managed in admin'}, shorts ${seedShorts ? 'seeded' : 'kept'}. Admin: ${adminEmail} | Demo student: ${deployed ? 'none (deployed)' : DEMO_EMAIL}`);
 }
 
 main().finally(() => prisma.$disconnect());

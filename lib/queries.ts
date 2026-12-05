@@ -1,6 +1,7 @@
 import 'server-only';
 import { prisma } from './prisma';
 import type { CurrentUser } from './auth';
+import { isStaff } from './roles';
 
 export async function listCourses() {
   return prisma.course.findMany({
@@ -12,7 +13,7 @@ export async function listCourses() {
 
 export async function ownedCourseIds(user: CurrentUser | null): Promise<Set<string>> {
   if (!user) return new Set();
-  if (user.role === 'ADMIN') return new Set((await prisma.course.findMany({ select: { id: true } })).map((c) => c.id));
+  if (isStaff(user.role)) return new Set((await prisma.course.findMany({ select: { id: true } })).map((c) => c.id));
   const e = await prisma.enrollment.findMany({ where: { userId: user.id }, select: { courseId: true } });
   return new Set(e.map((x) => x.courseId));
 }

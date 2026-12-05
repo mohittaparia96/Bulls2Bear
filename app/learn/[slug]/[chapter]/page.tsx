@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { isStaff } from '@/lib/roles';
 import { getCurrentUser, hasCourseAccess } from '@/lib/auth';
 import SecurePlayer from '@/components/SecurePlayer';
 import BuyButton from '@/components/BuyButton';
@@ -13,7 +14,8 @@ export const metadata: Metadata = { robots: { index: false } };
 
 export default async function LearnPage({ params }: { params: Promise<{ slug: string; chapter: string }> }) {
   const { slug, chapter: chSlug } = await params;
-  const course = await prisma.course.findFirst({ where: { slug, published: true }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } });
+  const staff = isStaff((await getCurrentUser())?.role);
+  const course = await prisma.course.findFirst({ where: { slug, ...(staff ? {} : { published: true }) }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } });
   if (!course) notFound();
   const idx = course.chapters.findIndex((c) => c.slug === chSlug);
   if (idx < 0) notFound();

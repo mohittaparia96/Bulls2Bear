@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { badOrigin, json, rateLimited } from '@/lib/security';
+import { flag } from '@/lib/settings';
 import { sendMail, emailLayout, escapeHtml } from '@/lib/mail';
 import { config } from '@/lib/config';
 
@@ -15,6 +16,7 @@ const schema = z.object({
 export async function POST(req: NextRequest) {
   const blocked = badOrigin(req) || (await rateLimited(req, 'enquiry', 5));
   if (blocked) return blocked;
+  if (!(await flag('forms.enquiries'))) return json({ error: 'The contact form is closed right now. Please email info@bulls2bear.com.' }, 503);
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return json({ error: 'Please check the form fields and try again.' }, 400);
   const d = p.data;

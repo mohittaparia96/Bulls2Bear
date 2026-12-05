@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { createSession, hashPassword } from '@/lib/auth';
 import { badOrigin, json, rateLimited } from '@/lib/security';
 import { sendMail, emailLayout, escapeHtml } from '@/lib/mail';
+import { flag } from '@/lib/settings';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(80),
@@ -18,6 +19,7 @@ export async function POST(req: NextRequest) {
   const blocked = badOrigin(req) || (await rateLimited(req, 'signup', 5));
   if (blocked) return blocked;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
+  if (!(await flag('auth.signups'))) return json({ error: 'New sign-ups are paused right now. Please try again later.' }, 503);
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? 'Invalid details' }, 400);
   const { name, email, phone, password, newsletter } = parsed.data;
 

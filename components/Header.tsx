@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isStaff, staffHome } from '@/lib/roles';
 import Image from 'next/image';
 import { getCurrentUser } from '@/lib/auth';
 import MobileMenu from './MobileMenu';
@@ -40,7 +41,7 @@ export default async function Header() {
           <ThemeToggle />
           {user ? (
             <>
-              {user.role === 'ADMIN' && <Link href="/admin" className="btn btn-ghost btn-sm hide-m">Admin</Link>}
+              {isStaff(user.role) && <Link href={staffHome(user.role)} className="btn btn-ghost btn-sm hide-m">Admin</Link>}
               <Link href="/dashboard" className="btn btn-ghost btn-sm hide-m">My learning</Link>
               <Link href="/dashboard" className="avatar" title={user.email}>{user.name.charAt(0).toUpperCase()}</Link>
             </>
@@ -50,7 +51,7 @@ export default async function Header() {
               <Link href="/signup" className="btn btn-primary btn-sm hide-s">Sign up</Link>
             </>
           )}
-          <MobileMenu loggedIn={!!user} isAdmin={user?.role === 'ADMIN'} />
+          <MobileMenu loggedIn={!!user} isAdmin={isStaff(user?.role)} adminHref={staffHome(user?.role)} />
         </div>
       </div>
     </header>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { isStaff } from '@/lib/roles';
 import { getCurrentUser, hasCourseAccess } from '@/lib/auth';
 import { CourseThumb } from '@/components/CourseCard';
 import BuyButton from '@/components/BuyButton';
@@ -10,8 +11,11 @@ import { inr, minutes, discountPct } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-const getCourse = (slug: string) =>
-  prisma.course.findFirst({ where: { slug, published: true }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } });
+// Drafts (unpublished courses) are visible to the team only, so they can preview before publishing.
+const getCourse = async (slug: string) => {
+  const staff = isStaff((await getCurrentUser())?.role);
+  return prisma.course.findFirst({ where: { slug, ...(staff ? {} : { published: true }) }, include: { chapters: { orderBy: { sortOrder: 'asc' } } } });
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = await getCourse((await params).slug);

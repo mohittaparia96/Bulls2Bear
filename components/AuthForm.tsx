@@ -19,7 +19,11 @@ export default function AuthForm({ mode, next = '/dashboard', token }: { mode: M
       const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Something went wrong.');
-      if (mode === 'login' || mode === 'signup') { window.location.href = d.role === 'ADMIN' && safeNext === '/dashboard' ? '/admin' : safeNext; return; }
+      if (mode === 'login' || mode === 'signup') {
+        const dest = d.home && safeNext === '/dashboard' ? d.home : safeNext;
+        window.location.href = d.mustChangePassword ? `/account/password?next=${encodeURIComponent(dest)}` : dest;
+        return;
+      }
       setMsg({ ok: true, text: d.message });
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : 'Something went wrong.' });

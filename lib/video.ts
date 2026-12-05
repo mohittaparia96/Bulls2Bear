@@ -23,8 +23,19 @@ export function watermarkFor(user: CurrentUser | null) {
   return user ? `${user.email} · ${user.id.slice(-6).toUpperCase()}` : 'bulls2bear.com · free preview';
 }
 
-export async function issuePlayback(chapter: { id: string; videoId: string; isFree: boolean }, user: CurrentUser | null): Promise<Playback> {
+export async function issuePlayback(chapter: { id: string; videoId: string; videoSource?: string; isFree: boolean }, user: CurrentUser | null): Promise<Playback> {
   const watermark = watermarkFor(user);
+
+  // Uploaded through the video manager to Cloudinary: random public ids, served only after the access check above.
+  if (chapter.videoSource === 'cloudinary') {
+    const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+    if (!cloud) throw new Error('CLOUDINARY_CLOUD_NAME is not set');
+    return { type: 'html5', watermark, src: `https://res.cloudinary.com/${cloud}/video/upload/q_auto/${chapter.videoId}.mp4` };
+  }
+  // Unlisted YouTube video linked from the video manager.
+  if (chapter.videoSource === 'youtube') {
+    return { type: 'iframe', watermark, src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(chapter.videoId)}?rel=0&modestbranding=1&playsinline=1` };
+  }
 
   if (config.videoProvider === 'vdocipher') {
     const res = await fetch(`https://dev.vdocipher.com/api/videos/${encodeURIComponent(chapter.videoId)}/otp`, {

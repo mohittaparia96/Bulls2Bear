@@ -6,11 +6,12 @@ import bcrypt from 'bcryptjs';
 import { cache } from 'react';
 import { prisma } from './prisma';
 import { config } from './config';
+import { isStaff, can, staffHome, type Perm } from './roles';
 
 export const SESSION_COOKIE = 'b2b_session';
 const SESSION_DAYS = 30;
 
-export type CurrentUser = { id: string; name: string; email: string; role: string; sessionId: string };
+export type CurrentUser = { id: string; name: string; email: string; role: string; sessionId: string; mustChangePassword: boolean };
 
 export const hashPassword = (pw: string) => bcrypt.hash(pw, 12);
 export const verifyPassword = (pw: string, hash: string) => bcrypt.compare(pw, hash);
@@ -64,11 +65,12 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     const { payload } = await jwtVerify(token, config.authSecret());
     const session = await prisma.session.findUnique({ where: { id: String(payload.sid) }, include: { user: true } });
     if (!session || session.expiresAt < new Date() || session.userId !== payload.sub) return null;
+    if (session.user.disabled) return null;
     if (Date.now() - session.lastSeenAt.getTime() > 5 * 60e3) {
       await prisma.session.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } }).catch(() => {});
     }
     const u = session.user;
-    return { id: u.id, name: u.name, email: u.email, role: u.role, sessionId: session.id };
+    return { id: u.id, name: u.name, email: u.email, role: u.role, sessionId: session.id, mustChangePassword: u.mustChangePassword };
   } catch {
     return null;
   }
@@ -80,15 +82,21 @@ export async function requireUser(next = '/dashboard') {
   return user;
 }
 
-export async function requireAdmin() {
-  const user = await requireUser('/admin');
-  if (user.role !== 'ADMIN') redirect('/dashboard');
+/** Admin-area page guard: logged in, team role with this permission, password already changed. */
+export async function requireStaff(perm: Perm, here = '/admin') {
+  const user = await requireUser(here);
+  if (!isStaff(user.role)) redirect('/dashboard');
+  if (user.mustChangePassword) redirect(`/account/password?next=${encodeURIComponent(here)}`);
+  if (!can(user.role, perm)) redirect(staffHome(user.role));
   return user;
 }
 
+/** Kept for older pages: admin or super admin. */
+export const requireAdmin = () => requireStaff('overview.view');
+
 export async function hasCourseAccess(user: CurrentUser | null, courseId: string) {
   if (!user) return false;
-  if (user.role === 'ADMIN') return true;
+  if (isStaff(user.role)) return true;
   const e = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId } } });
   return Boolean(e);
 }

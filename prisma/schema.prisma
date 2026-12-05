@@ -16,7 +16,9 @@ model User {
   email        String        @unique
   phone        String?
   passwordHash String
-  role         String        @default("STUDENT") // STUDENT | ADMIN
+  role         String        @default("STUDENT") // STUDENT | CONTENT | ADMIN | SUPER_ADMIN
+  disabled     Boolean       @default(false)     // staff accounts can be switched off by the super admin
+  mustChangePassword Boolean @default(false)     // forced on first login with a handed-out password
   createdAt    DateTime      @default(now())
   sessions     Session[]
   enrollments  Enrollment[]
@@ -80,9 +82,11 @@ model Short {
   accent      String   @default("green")
   courseSlug  String?  // related long-form course
   videoId     String
+  videoSource String   @default("site") // site (VIDEO_PROVIDER) | cloudinary | youtube
   sortOrder   Int      @default(0)
   published   Boolean  @default(true)
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 }
 
 model Chapter {
@@ -95,8 +99,11 @@ model Chapter {
   durationSec Int
   sortOrder   Int
   isFree      Boolean    @default(false)
-  // Provider-specific id: demo → file name in /storage/videos, vdocipher → videoId, bunny → video GUID
+  // Provider-specific id: site → VIDEO_PROVIDER id (demo file / vdocipher id / bunny GUID),
+  // cloudinary → public_id, youtube → 11-character video id
   videoId     String
+  videoSource String     @default("site")
+  updatedAt   DateTime   @default(now()) @updatedAt
   progress    Progress[]
   @@unique([courseId, slug])
 }
@@ -175,4 +182,39 @@ model RateLimit {
   count   Int      @default(0)
   resetAt DateTime
   @@index([resetAt])
+}
+
+// Site-wide switches and stored values, edited from the super admin control board.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+// Every action a team member takes in the admin area.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userEmail String
+  role      String
+  action    String   // e.g. course.update, chapter.upload, setting.toggle, auth.login
+  target    String?  // human-readable subject, e.g. a course title
+  details   String?  // JSON with before/after values
+  ip        String?
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+// In-app notices for team members (e.g. storage nearly full).
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  level     String    @default("info") // info | warning | danger
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  @@index([userId, readAt])
 }
