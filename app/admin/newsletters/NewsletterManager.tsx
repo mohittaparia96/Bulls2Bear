@@ -148,7 +148,7 @@ function Editor({ letter, canUpload, onClose, onSaved }: { letter?: Letter; canU
       </div>
       {view === 'preview' ? <Preview title={title} summary={summary} body={body} coverUrl={cover || null} /> : (
         <div className="form-grid">
-          <label className="field">Title (also the email subject)<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="e.g. Nifty this week: 3 levels to watch" /></label>
+          <label className="field">Title (also the email subject)<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="e.g. How stop-losses protect a small account" /></label>
           <label className="field">One-line summary (shown under the title and in the newsletter list)<input value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={300} /></label>
           <div className="field">
             <span>Cover image (optional)</span>
@@ -173,8 +173,8 @@ function Editor({ letter, canUpload, onClose, onSaved }: { letter?: Letter; canU
               {canUpload && <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer' }} title="Insert image">{busy === 'image' ? 'Uploading…' : '🖼 Image'}<input type="file" accept="image/*" hidden onChange={(e) => addImage(e.target.files?.[0], false)} /></label>}
             </div>
             <textarea ref={area} value={body} onChange={(e) => setBody(e.target.value)} rows={18} className="nl-textarea"
-              placeholder={'Write here. Leave an empty line between paragraphs.\n\n## Market this week\nNifty closed at **24,350**…\n\n- Point one\n- Point two'} />
-            <small className="muted">{body.trim() ? `${readMinutes(body)} min read · ` : ''}Use the buttons above, or type ## for a heading, **bold**, - for a list. Check the Preview tab before sending.</small>
+              placeholder={'Write here. Leave an empty line between paragraphs.\n\n## What is a stop-loss?\nA stop-loss is an order that **limits your loss**…\n\n- Point one\n- Point two'} />
+            <small className="muted">{body.trim() ? `${readMinutes(body)} min read · ` : ''}Use the buttons above, or type ## for a heading, **bold**, - for a list. Education only: no buy/sell calls, and no stock names or prices from the last 30 days (SEBI rule for educators).</small>
           </div>
           {letter?.status === 'REJECTED' && letter.reviewNote && <p className="admin-note note-warning" style={{ margin: 0 }}><span><b>Admin&apos;s note:</b> {letter.reviewNote}</span></p>}
         </div>
