@@ -3,7 +3,7 @@ import LibraryTabs from '@/components/LibraryTabs';
 import ShortsExplorer from '@/components/ShortsExplorer';
 import { prisma } from '@/lib/prisma';
 
-export const metadata: Metadata = { title: 'Shorts — learn in under a minute', description: 'Free 60-second stock market lessons: basics, charts, F&O, mindset and investing.', alternates: { canonical: '/shorts' } };
+export const metadata: Metadata = { title: 'Shorts — quick stock market lessons', description: 'Free 1–3 minute stock market lessons: basics, charts, F&O, mindset and investing.', alternates: { canonical: '/shorts' } };
 export const revalidate = 300;
 
 export default async function ShortsPage() {
@@ -18,7 +18,7 @@ export default async function ShortsPage() {
     <div className="wrap">
       <div className="page-head">
         <span className="kicker">⚡ Shorts</span>
-        <h1>Learn something in <span className="grad-text">under a minute.</span></h1>
+        <h1>Learn something in <span className="grad-text">a few minutes.</span></h1>
         <p>Bite-sized, free lessons. Tap any card to play — swipe or use ↑ ↓ to jump to the next one.</p>
       </div>
       <LibraryTabs active="shorts" courses={courses.length} shorts={shorts.length} />
