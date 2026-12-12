@@ -24,7 +24,7 @@ export default function Footer() {
               <Link href="/courses">All courses</Link>
               <Link href="/courses?price=free">Free courses</Link>
               <Link href="/courses?cat=F%26O">Futures &amp; Options</Link>
-              <Link href="/shorts">⚡ Shorts (under 1 min)</Link>
+              <Link href="/shorts">⚡ Shorts (quick lessons)</Link>
               <Link href="/academy">Academy learning paths</Link>
               <Link href="/research">Market explainers</Link>
               <Link href="/newsletter">Weekly newsletter</Link>
