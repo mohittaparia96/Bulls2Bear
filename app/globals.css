@@ -838,3 +838,9 @@ body { transition: background-color .3s ease, color .3s ease; }
 /* Course curriculum: let long chapter summaries wrap instead of widening the page (mobile overflow fix) */
 .acc-stack { grid-template-columns: minmax(0, 1fr); }
 .acc-item .detail > span { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+
+/* Lesson paywall card: the inline min-width on the unlock-button wrapper overflowed 320px phones */
+@media (max-width: 400px) {
+  .form-card > div[style*="min-width"] { min-width: 0 !important; flex: 1 1 100%; }
+  .form-card .btn-block { white-space: normal; }
+}
