@@ -10,7 +10,7 @@ export const revalidate = 300;
 
 const material = [
   { ic: '🚀', t: 'Free starter course', d: 'Market Basics Starter Kit: 4 free lessons.', href: '/courses/market-basics-starter', cta: 'Start free' },
-  { ic: '⚡', t: 'Shorts library', d: 'Free 60-second concept videos.', href: '/shorts', cta: 'Watch' },
+  { ic: '⚡', t: 'Shorts library', d: 'Free 1–3 minute concept videos.', href: '/shorts', cta: 'Watch' },
   { ic: '🔬', t: 'Segment explainers', d: 'Stocks, F&O, commodity, currency, MF and IPO.', href: '/research', cta: 'Read' },
   { ic: '📄', t: 'Course brochure (PDF)', d: 'All courses, syllabus and pricing in one file.', href: '', cta: 'Coming soon' },
 ];
@@ -37,7 +37,7 @@ export default async function AboutPage() {
       <section className="wrap" style={{ paddingBottom: 40 }}>
         <div className="stats reveal">
           <div className="stat acc-green"><span className="emoji">🎓</span><b>{stats.courses}</b><span>Courses</span></div>
-          <div className="stat acc-gold"><span className="emoji">⚡</span><b>{shorts}</b><span>60-second shorts</span></div>
+          <div className="stat acc-gold"><span className="emoji">⚡</span><b>{shorts}</b><span>quick shorts</span></div>
           <div className="stat acc-cyan"><span className="emoji">⏱</span><b>{stats.hours}h+</b><span>Of video lessons</span></div>
           <div className="stat acc-violet"><span className="emoji">🎁</span><b>{stats.free}</b><span>Free lessons</span></div>
         </div>
@@ -157,7 +157,7 @@ export default async function AboutPage() {
       <section className="wrap" style={{ paddingBottom: 100 }}>
         <div className="cta-band reveal">
           <h2>Ready to start <span className="grad-text">learning?</span></h2>
-          <p>Begin with our free starter course or a 60-second short. No card needed.</p>
+          <p>Begin with our free starter course or a quick short. No card needed.</p>
           <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 0 }}>
             <Link href="/courses/market-basics-starter" className="btn btn-primary btn-lg">🚀 Start the free course</Link>
             <Link href="/support" className="btn btn-ghost btn-lg">Talk to us</Link>
