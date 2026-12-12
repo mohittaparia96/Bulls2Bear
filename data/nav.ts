@@ -47,7 +47,7 @@ export const menu: MenuSection[] = [
         { label: 'bulls2bear Advanced learning', href: '/academy#advanced', icon: '🏆', desc: 'Greeks, hedging and strategy' },
       ] },
       { title: 'Quick learning', items: [
-        { label: 'Shorts (under 1 min)', href: '/shorts', icon: '⚡', desc: 'Free 60-second lessons', badge: 'NEW' },
+        { label: 'Shorts (quick lessons)', href: '/shorts', icon: '⚡', desc: 'Free 1–3 minute lessons', badge: 'NEW' },
         { label: 'Live webinars', href: '/#live', icon: '🎙️', desc: 'Learn live with Q&A' },
         { label: 'Weekly newsletter', href: '/newsletter', icon: '📰', desc: 'One practical market lesson a week' },
       ] },
@@ -76,7 +76,7 @@ export const menu: MenuSection[] = [
         { label: 'Vision', href: '/about#vision', icon: '🔭', preview: vision },
         { label: 'Mission', href: '/about#mission', icon: '🎯', preview: mission },
         { label: 'What we do & how we do it', href: '/about#what-we-do', icon: '🛠️', preview: 'We educate, empower and enable: practical stock market, F&O and technical analysis training, led by market professionals with a focus on risk management and disciplined investing.' },
-        { label: 'Learning material', href: '/about#material', icon: '📚', preview: 'Free resources to start with today: preview lessons, 60-second shorts and research explainers for every market segment.' },
+        { label: 'Learning material', href: '/about#material', icon: '📚', preview: 'Free resources to start with today: preview lessons, quick shorts and research explainers for every market segment.' },
       ] },
       { title: 'Reach us', items: [
         { label: 'Email', href: `mailto:${contact.email}`, icon: '✉️', desc: contact.email },
