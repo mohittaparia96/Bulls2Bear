@@ -57,8 +57,8 @@ export default async function AcademyPage() {
 
       <section className="wrap" style={{ padding: '60px 0 100px' }}>
         <div className="cta-band reveal">
-          <h2>Only have a minute? <span className="grad-text">Watch a Short.</span></h2>
-          <p>Free 60-second lessons on basics, charts, F&amp;O, mindset and investing.</p>
+          <h2>Only have a few minutes? <span className="grad-text">Watch a Short.</span></h2>
+          <p>Free 1–3 minute lessons on basics, charts, F&amp;O, mindset and investing.</p>
           <Link href="/shorts" className="btn btn-primary btn-lg">⚡ Browse Shorts</Link>
         </div>
       </section>
