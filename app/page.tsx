@@ -41,10 +41,10 @@ export default async function Home() {
           <div>
             <span className="eyebrow"><span className="dot" /> Stock-market education · No tips, no hype</span>
             <h1>Learn the market.<br /><em className="grad-text">Before you trade it.</em></h1>
-            <p className="lead">Fun, practical video lessons on stock-market basics, charts, futures &amp; options and trading psychology — from 60-second shorts to full courses.</p>
+            <p className="lead">Fun, practical video lessons on stock-market basics, charts, futures &amp; options and trading psychology — from quick shorts to full courses.</p>
             <div className="hero-actions">
               <Link href="/courses" className="btn btn-primary btn-lg">🎓 Explore courses</Link>
-              <Link href="/shorts" className="btn btn-ghost btn-lg">⚡ Watch a 60-sec short</Link>
+              <Link href="/shorts" className="btn btn-ghost btn-lg">⚡ Watch a quick short</Link>
             </div>
             <div className="hero-trust">
               <span>🎁 {stats.free} free lessons</span>
@@ -75,7 +75,7 @@ export default async function Home() {
       <section className="wrap" style={{ paddingTop: 70 }}>
         <div className="stats reveal">
           <div className="stat acc-green"><span className="emoji">🎓</span><b>{stats.courses}</b><span>In-depth courses</span></div>
-          <div className="stat acc-gold"><span className="emoji">⚡</span><b>{shorts.length}+</b><span>60-second shorts</span></div>
+          <div className="stat acc-gold"><span className="emoji">⚡</span><b>{shorts.length}+</b><span>quick shorts</span></div>
           <div className="stat acc-cyan"><span className="emoji">⏱</span><b>{stats.hours}h+</b><span>Of focused learning</span></div>
           <div className="stat acc-violet"><span className="emoji">🎁</span><b>{stats.free}</b><span>Free lessons</span></div>
         </div>
@@ -106,9 +106,9 @@ export default async function Home() {
           <div className="section-head">
             <div>
               <span className="kicker">⚡ Shorts</span>
-              <h2>Got a minute?<br /><em>Learn something.</em></h2>
+              <h2>Got a few minutes?<br /><em>Learn something.</em></h2>
             </div>
-            <p>Under-a-minute vertical lessons. Free for everyone — swipe through them like reels.</p>
+            <p>Quick vertical lessons. Free for everyone — swipe through them like reels.</p>
           </div>
           <div className="shorts-rail">
             {shorts.map((s) => <ShortCard key={s.id} short={s} href={`/shorts?play=${s.slug}`} />)}
