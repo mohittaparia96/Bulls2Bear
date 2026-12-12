@@ -8,7 +8,7 @@ export default function LibraryTabs({ active, courses, shorts }: { active: 'cour
         🎓 Long-form courses <small>{courses}</small>
       </Link>
       <Link href="/shorts" className={active === 'shorts' ? 'active' : ''} role="tab" aria-selected={active === 'shorts'}>
-        ⚡ Shorts · under 1 min <small>{shorts}</small>
+        ⚡ Shorts · quick lessons <small>{shorts}</small>
       </Link>
     </div>
   );
